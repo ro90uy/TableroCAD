@@ -10,7 +10,8 @@
  * F8 = ortogonal; Supr = borrar lo elegido; R = girar el símbolo. Con un
  * punto marcado, tipear un número y Enter pone el siguiente a esa distancia.
  * Lo eléctrico (Fase 6) se dibuja en el lienzo 2D (electricoVista.ts); los
- * agarres de lo elegido se arrastran para mover símbolos y estirar trazados.
+ * agarres de lo elegido se arrastran para mover símbolos (los trazados que
+ * llegan al símbolo lo siguen) y estirar trazados.
  */
 import { Canvas, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +21,7 @@ import type { CapaPlanta, EntidadPlanta, Id, Punto2 } from '../../core/model/tip
 import { fmt } from '../../core/norma/dato.ts';
 import { cajaDeTodas, cajaVacia, distancia, esquinasMuro, geometriaCota, textoDe, type TextoUbicado } from '../../core/planta/geometria.ts';
 import { crearIndice, entidadEnVarios, entidadesEnVentana, type IndicePlanta } from '../../core/planta/indice.ts';
+import { TOLERANCIA_UNION_M } from '../../core/planta/longitud.ts';
 import { aDistancia, buscarSnap, orto, type Snap } from '../../core/planta/snaps.ts';
 import { useProyectoStore } from '../../store/proyecto.ts';
 import { usePlantaUI, type HerramientaPlanta } from '../../store/planta.ts';
@@ -354,6 +356,16 @@ export function VisorPlanta() {
         ctx.fillStyle = COLOR_ELEGIDO;
         ctx.fillText(`${fmt(largoPolilinea(nuevos), 2)} m`, cursor.current.px + 14, cursor.current.py + 18);
       } else if (x?.tipo === 'simbolo') {
+        // Los trazados que llegan al símbolo lo siguen (como al soltarlo).
+        ctx.setLineDash([6, 4]);
+        for (const t of d.elec.trazados) {
+          if (!t.puntos.some((q) => distancia(q, x.s.pos) <= TOLERANCIA_UNION_M)) continue;
+          const e = estiloEnPantalla(t.estado, colorDeCircuito(d.elec, t.circuitoId));
+          ctx.strokeStyle = e.color;
+          ctx.lineWidth = e.anchoPx;
+          trazarPolilinea(ctx, t.puntos.map((q) => (distancia(q, x.s.pos) <= TOLERANCIA_UNION_M ? p : q)), { sx, sy, z });
+        }
+        ctx.setLineDash([]);
         const color = x.s.tipo === 'tablero' ? COLOR_SIN_CIRCUITO : colorDeCircuito(d.elec, x.s.circuitoId);
         dibujarSimbolo(ctx, { ...x.s, pos: p }, d.elec.tamano, { sx, sy, z }, estiloEnPantalla(x.s.estado, color));
       }

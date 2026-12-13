@@ -100,6 +100,9 @@ function revisarTablero(r: Revision, valor: unknown, ruta: string): void {
       r.texto(a['circuitoId'], `${ruta}.alimentacion.circuitoId`);
     }
   }
+  if (t['ordenManual'] !== undefined) {
+    r.lista(t['ordenManual'], `${ruta}.ordenManual`).forEach((v, i) => r.texto(v, `${ruta}.ordenManual[${i}]`));
+  }
 
   const g = r.objeto(t['gabinete'], `${ruta}.gabinete`);
   if (g) {

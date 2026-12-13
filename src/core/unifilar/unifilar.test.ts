@@ -3,6 +3,7 @@ import { circuito, ID_LINEA_GENERAL, proyecto, seccional, tablero } from '../../
 import { normaPrueba } from '../../../tests/helpers/normaPrueba.ts';
 import { calcularProyecto } from '../calc/proyecto.ts';
 import type { Conductor, Dispositivo, Estado, Funcion, Proyecto } from '../model/tipos.ts';
+import { moverEnOrden, restablecerOrden } from '../tablero/circuitos.ts';
 import { cambiarParam, type ResultadoOperacion } from '../tablero/operaciones.ts';
 import { estructuraDistribucion, estructuraTablero, ordenCircuitos, referenciasAparatos } from './estructura.ts';
 import { generarUnifilar, textoConductor } from './hojas.ts';
@@ -110,6 +111,61 @@ describe('estructura del unifilar', () => {
     const d = estructuraDistribucion(p, res);
     expect(d.raiz?.nombre).toBe('TG');
     expect(d.raiz?.hijos.map((h) => [h.nombre, h.refSalida])).toEqual([['TS1 Cocina', 'Q3']]);
+  });
+});
+
+describe('orden de los circuitos a mano', () => {
+  const exito = (r: ResultadoOperacion): Proyecto => {
+    if (!r.ok) throw new Error(r.motivo);
+    return r.proyecto;
+  };
+  /** Sube o baja un circuito desde el orden que se ve, como la tabla. */
+  const mover = (p: Proyecto, id: string, delta: -1 | 1) => exito(moverEnOrden(p, id, delta, ordenCircuitos(p, 'TG', calcularProyecto(p, norma))));
+  const numeracion = (p: Proyecto) => estructuraTablero(p, 'TG', calcularProyecto(p, norma))?.salidas.map((s) => `C${s.numero} ${s.nombre}`);
+
+  it('subir un circuito cambia la numeración en el unifilar, el cuadro de cargas y la tabla', () => {
+    let p = proyectoPrueba();
+    // Patio (C4, sin protección) pasa a ser el primero.
+    for (let i = 0; i < 3; i++) p = mover(p, 'C9', -1);
+    expect(p.tableros.find((t) => t.id === 'TG')?.ordenManual).toEqual(['C9', 'C1', 'C2', 'F1']);
+    expect(numeracion(p)).toEqual(['C1 Patio', 'C2 Luces', 'C3 Tomas & enchufes', 'C4 Alimentador TS1']);
+    expect(ordenCircuitos(p, 'TG', calcularProyecto(p, norma))).toEqual(['C9', 'C1', 'C2', 'F1']);
+  });
+
+  it('en el dibujo, las térmicas hermanas van según su primer circuito', () => {
+    const p = mover(proyectoPrueba(), 'C2', -1);
+    const e = estructuraTablero(p, 'TG', calcularProyecto(p, norma));
+    expect(e?.raices[0]?.hijos[0]?.hijos.map((h) => [h.ref, h.salidas.map((s) => `C${s.numero}`)])).toEqual([
+      ['Q2', ['C1']],
+      ['Q1', ['C2']],
+      ['Q3', ['C3']],
+      ['Q4', []],
+    ]);
+    // Las referencias de los aparatos siguen siendo las del riel.
+    expect(e?.raices[0]?.hijos[0]?.hijos.map((h) => h.dispositivoId)).toEqual(['Q2', 'Q1', 'Q3', 'Q4']);
+  });
+
+  it('en los extremos no cambia nada; la línea general y los circuitos que no existen no se mueven', () => {
+    const p = proyectoPrueba();
+    const res = calcularProyecto(p, norma);
+    const orden = ordenCircuitos(p, 'TG', res);
+    const r = moverEnOrden(p, 'C1', -1, orden);
+    expect(r.ok && r.proyecto).toBe(p);
+    expect(r.ok && r.proyecto.tableros[0]?.ordenManual).toBeUndefined();
+    expect(moverEnOrden(p, ID_LINEA_GENERAL, 1, orden)).toMatchObject({ ok: false, motivo: expect.stringMatching(/línea general/) });
+    expect(moverEnOrden(p, 'X', 1, orden)).toMatchObject({ ok: false, motivo: expect.stringMatching(/no existe/) });
+  });
+
+  it('ignora ids viejos o repetidos y agrega al final, en orden del riel, los circuitos nuevos', () => {
+    const p = proyectoPrueba();
+    p.tableros = p.tableros.map((t) => (t.id === 'TG' ? { ...t, ordenManual: ['borrado', 'F1', 'F1', 'C5'] } : t));
+    expect(numeracion(p)).toEqual(['C1 Alimentador TS1', 'C2 Luces', 'C3 Tomas & enchufes', 'C4 Patio']);
+  });
+
+  it('se puede volver al orden del riel', () => {
+    const p = exito(restablecerOrden(mover(proyectoPrueba(), 'C9', -1), 'TG'));
+    expect(p.tableros.find((t) => t.id === 'TG')).not.toHaveProperty('ordenManual');
+    expect(numeracion(p)).toEqual(['C1 Luces', 'C2 Tomas & enchufes', 'C3 Alimentador TS1', 'C4 Patio']);
   });
 });
 

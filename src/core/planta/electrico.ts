@@ -11,6 +11,7 @@ import type { Circuito, Estado, Id, Planta, Proyecto, Punto2, SimboloPlanta, Tip
 import type { ResultadoOperacion } from '../tablero/operaciones.ts';
 import { ordenCircuitos } from '../unifilar/estructura.ts';
 import { distancia } from './geometria.ts';
+import { TOLERANCIA_UNION_M } from './longitud.ts';
 
 const ok = (proyecto: Proyecto, ids: Id[] = []): ResultadoOperacion => ({ ok: true, proyecto, ids });
 const falla = (motivo: string): ResultadoOperacion => ({ ok: false, motivo });
@@ -115,7 +116,29 @@ export function cambiarSimbolo(p: Proyecto, id: Id, cambios: CambiosSimbolo): Re
   const motivo = revisarVinculos(p, d.tipo, d.circuitoId, d.tableroId, id);
   if (motivo) return falla(motivo);
   const nuevo = armarSimbolo(id, d);
-  return ok(conPlanta(p, { ...p.planta, simbolos: p.planta.simbolos.map((x) => (x.id === id ? nuevo : x)) }), [id]);
+  const simbolos = p.planta.simbolos.map((x) => (x.id === id ? nuevo : x));
+  const trazados = distancia(s.pos, d.pos) > 1e-12 ? arrastrarTrazados(p.planta.trazados, s.pos, d.pos) : p.planta.trazados;
+  return ok(conPlanta(p, { ...p.planta, simbolos, trazados }), [id]);
+}
+
+/**
+ * Los trazados siguen al símbolo que se mueve: cada vértice que estaba en el
+ * punto del símbolo (a menos de la tolerancia con que se unen los trazados)
+ * pasa al punto nuevo. Sirve para cualquier circuito: del símbolo del tablero
+ * salen todos. Un trazado que queda sin largo (todos sus puntos en el mismo
+ * lugar) se borra.
+ */
+function arrastrarTrazados(trazados: readonly TrazadoPlanta[], desde: Punto2, hasta: Punto2): TrazadoPlanta[] {
+  const r: TrazadoPlanta[] = [];
+  for (const t of trazados) {
+    if (!t.puntos.some((q) => distancia(q, desde) <= TOLERANCIA_UNION_M)) {
+      r.push(t);
+      continue;
+    }
+    const puntos = limpiar(t.puntos.map((q) => (distancia(q, desde) <= TOLERANCIA_UNION_M ? hasta : q)));
+    if (puntos.length >= 2) r.push({ ...t, puntos });
+  }
+  return r;
 }
 
 // ---- Trazados ----

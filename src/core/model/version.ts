@@ -23,10 +23,12 @@
  *   tablero: la línea general o el alimentador). No cambia datos existentes.
  * - 10 (Fase 6): símbolos de la planta con tipo fijo y vínculo al tablero
  *   (`tableroId`); `planta.tamanoSimbolosM`.
+ * - 11 (orden de circuitos a mano): `Tablero.ordenManual`, opcional. No
+ *   cambia datos existentes.
  *
  * Al cambiar la forma de `Proyecto`:
  * 1. Subir este número.
  * 2. Agregar en src/core/io/migraciones.ts la migración desde la versión anterior.
  * 3. Agregar un test con un archivo de la versión anterior (tests/fixtures/proyectos).
  */
-export const VERSION_ESQUEMA = 10;
+export const VERSION_ESQUEMA = 11;

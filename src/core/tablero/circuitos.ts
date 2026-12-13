@@ -457,3 +457,37 @@ export function cambiarMeta(p: Proyecto, cambios: CambiosMeta): ResultadoOperaci
   if (cambios.destino !== undefined) meta.destino = cambios.destino;
   return ok({ ...p, meta }, []);
 }
+
+// ---- Orden de los circuitos ----
+
+/**
+ * Sube (−1) o baja (+1) un circuito en la numeración de su tablero.
+ * `ordenActual` es el orden que se ve (el de core/unifilar ordenCircuitos):
+ * queda guardado, con el cambio, como orden manual del tablero.
+ */
+export function moverEnOrden(p: Proyecto, circuitoId: Id, delta: -1 | 1, ordenActual: readonly Id[]): ResultadoOperacion {
+  const c = p.circuitos.find((x) => x.id === circuitoId);
+  if (!c) return falla('El circuito no existe.');
+  if (c.tipo === 'linea_general') return falla('La línea general no se numera con los circuitos.');
+  const t = p.tableros.find((x) => x.id === c.tableroId);
+  if (!t) return falla('El tablero del circuito no existe.');
+  const propios = p.circuitos.filter((x) => x.tableroId === t.id && x.tipo !== 'linea_general').map((x) => x.id);
+  const vistos = new Set<Id>();
+  const orden = [...ordenActual, ...propios].filter((id) => propios.includes(id) && !vistos.has(id) && (vistos.add(id), true));
+  const i = orden.indexOf(circuitoId);
+  const j = i + delta;
+  if (j < 0 || j >= orden.length) return ok(p);
+  orden.splice(i, 1);
+  orden.splice(j, 0, circuitoId);
+  return ok(reemplazarTablero(p, { ...t, ordenManual: orden }), [circuitoId]);
+}
+
+/** Vuelve a numerar los circuitos del tablero en el orden del unifilar (según el riel). */
+export function restablecerOrden(p: Proyecto, tableroId: Id): ResultadoOperacion {
+  const t = p.tableros.find((x) => x.id === tableroId);
+  if (!t) return falla('El tablero no existe.');
+  if (t.ordenManual === undefined) return ok(p);
+  const sinOrden: Tablero = { ...t };
+  delete sinOrden.ordenManual;
+  return ok(reemplazarTablero(p, sinOrden));
+}

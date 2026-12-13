@@ -100,6 +100,12 @@ export interface Tablero {
     /** Circuito de tipo 'alimentador'. */
     circuitoId: Id;
   };
+  /**
+   * Orden de los circuitos elegido a mano: ids de circuitos de este tablero.
+   * Si no está, se numeran en el orden del unifilar (según dónde está su
+   * protección en el riel). Los que no figuran van al final, en ese orden.
+   */
+  ordenManual?: Id[];
   gabinete: {
     catalogoId?: string;
     filas: number;

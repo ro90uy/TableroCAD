@@ -11,6 +11,8 @@ import {
   cambiarCircuito,
   cambiarMeta,
   desvincularSeccional,
+  moverEnOrden,
+  restablecerOrden,
   vincularSeccional,
   type CambiosCircuito,
   type CambiosMeta,
@@ -31,6 +33,16 @@ export function editarCircuito(id: Id, cambios: CambiosCircuito): void {
 
 export function estadoCircuito(id: Id, estado: Estado): void {
   ejecutar((p) => cambiarEstado(p, [{ tipo: 'circuito', id }], estado));
+}
+
+/** Sube (−1) o baja (+1) el circuito en la numeración de su tablero; `ordenActual` es el que se ve en la tabla. */
+export function moverCircuito(id: Id, delta: -1 | 1, ordenActual: readonly Id[]): void {
+  ejecutar((p) => moverEnOrden(p, id, delta, ordenActual));
+}
+
+/** Vuelve a numerar los circuitos del tablero según el riel. */
+export function ordenDelRiel(tableroId: Id): void {
+  ejecutar((p) => restablecerOrden(p, tableroId));
 }
 
 export function borrarCircuito(id: Id): boolean {

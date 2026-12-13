@@ -101,8 +101,9 @@ describe('trazados y su longitud', () => {
     // Si la punta de la derivación queda más lejos, manda ella: 4 + 9 m.
     const q = exito(moverVertice(p, 'e2', 1, [4, 9]));
     expect(medirCircuito(q, { id: 'C1', tableroId: 'TG' })?.m).toBeCloseTo(13);
-    // Con el tablero en la otra punta de la troncal: 6 + 9 m.
-    const r = exito(cambiarSimbolo(q, 'S-TG', { pos: [10, 0] }));
+    // Con el tablero en la otra punta de la troncal: 6 + 9 m. (Se pone de nuevo
+    // allá: si se lo moviera, el trazado lo seguiría.)
+    const r = conTablero(exito(borrarDePlanta(q, ['S-TG'])), [10, 0]);
     expect(medirCircuito(r, { id: 'C1', tableroId: 'TG' })?.m).toBeCloseTo(15);
   });
 
@@ -146,6 +147,54 @@ describe('trazados y su longitud', () => {
     expect(p.planta.trazados[0]?.circuitoId).toBe('C2');
     expect(p.circuitos.find((c) => c.id === 'C2')?.longitud).toEqual({ modo: 'planta' });
     expect(exito(borrarDePlanta(p, ['T1'])).planta.trazados).toEqual([]);
+  });
+});
+
+describe('los trazados siguen al símbolo que se mueve', () => {
+  /** Tablero en (0, 0); C1: tablero → luz en (4, 0) → toma en (4, 3); C2 sale del tablero hacia (0, 5). */
+  function armado(): Proyecto {
+    let p = conTablero(base());
+    p = { ...p, circuitos: [...p.circuitos, circuito({ id: 'C2', tableroId: 'TG', longitud: { modo: 'manual', m: null } })] };
+    p = exito(agregarSimbolo(p, { tipo: 'luz', pos: [4, 0], rot: 0, estado: 'nuevo', circuitoId: 'C1' }, () => 'L1'));
+    p = exito(agregarTrazado(p, { circuitoId: 'C1', puntos: [[0, 0], [4, 0], [4, 3]], estado: 'nuevo' }, () => 'T1'));
+    p = exito(agregarTrazado(p, { circuitoId: 'C2', puntos: [[0, 0], [0, 5]], estado: 'nuevo' }, () => 'T2'));
+    return p;
+  }
+  const puntos = (p: Proyecto, id: string) => p.planta.trazados.find((t) => t.id === id)?.puntos;
+
+  it('mueve los vértices que estaban en el símbolo, también en el medio del trazado', () => {
+    const p = exito(cambiarSimbolo(armado(), 'L1', { pos: [5, 1] }));
+    expect(puntos(p, 'T1')).toEqual([[0, 0], [5, 1], [4, 3]]);
+    expect(puntos(p, 'T2')).toEqual([[0, 0], [0, 5]]);
+  });
+
+  it('del símbolo del tablero salen todos los circuitos: se mueven todos', () => {
+    const p = exito(cambiarSimbolo(armado(), 'S-TG', { pos: [-1, -1] }));
+    expect(puntos(p, 'T1')?.[0]).toEqual([-1, -1]);
+    expect(puntos(p, 'T2')?.[0]).toEqual([-1, -1]);
+  });
+
+  it('engancha con la misma tolerancia que la longitud (2 cm), no más lejos', () => {
+    let p = armado();
+    p = exito(agregarTrazado(p, { circuitoId: 'C1', puntos: [[4.015, 0], [6, 0]], estado: 'nuevo' }, () => 'T3'));
+    p = exito(agregarTrazado(p, { circuitoId: 'C1', puntos: [[4.05, 0], [6, 1]], estado: 'nuevo' }, () => 'T4'));
+    p = exito(cambiarSimbolo(p, 'L1', { pos: [4, 1] }));
+    expect(puntos(p, 'T3')?.[0]).toEqual([4, 1]);
+    expect(puntos(p, 'T4')?.[0]).toEqual([4.05, 0]);
+  });
+
+  it('girar o cambiar otros datos no toca los trazados; un trazado que queda sin largo se borra', () => {
+    const girado = exito(cambiarSimbolo(armado(), 'L1', { rot: Math.PI / 2 }));
+    expect(girado.planta.trazados).toEqual(armado().planta.trazados);
+    // T2 va de (0, 0) a (0, 5): si el tablero se mueve a (0, 5), T2 queda en un punto.
+    const p = exito(cambiarSimbolo(armado(), 'S-TG', { pos: [0, 5] }));
+    expect(p.planta.trazados.map((t) => t.id)).toEqual(['T1']);
+  });
+
+  it('la longitud del circuito se mide con el trazado ya movido', () => {
+    const p = exito(cambiarSimbolo(armado(), 'L1', { pos: [6, 0] }));
+    // Tablero → (6, 0) → (4, 3): 6 + √13.
+    expect(medirCircuito(p, { id: 'C1', tableroId: 'TG' })?.m).toBeCloseTo(6 + Math.sqrt(13), 9);
   });
 });
 

@@ -17,7 +17,7 @@ import { CeldaNumero, CeldaOpciones, CeldaTexto } from '../../ui/Celdas.tsx';
 import { CampoNumero } from '../../ui/Campos.tsx';
 import { ESTADO_CORTO, OPCIONES_TIPO_CIRCUITO, opcionesFases, textoFases } from '../../ui/etiquetas.ts';
 import { ejecutar } from '../tablero3d/acciones.ts';
-import { editarCircuito, elegirProteccion, estadoCircuito, nuevoCircuito, repartir } from './acciones.ts';
+import { editarCircuito, elegirProteccion, estadoCircuito, moverCircuito, nuevoCircuito, ordenDelRiel, repartir } from './acciones.ts';
 import type { Asociaciones } from './calculo.ts';
 import { CampoAlimentacion } from './CamposInstalacion.tsx';
 import { InsigniaResultado } from './InsigniaResultado.tsx';
@@ -157,6 +157,11 @@ export function SeccionTablero({ p, t, res, aso, seleccionado, onSeleccionar }: 
                 key={c.id}
                 c={c}
                 numero={`C${i + 1}`}
+                mover={{
+                  primero: i === 0,
+                  ultimo: i === circuitos.length - 1,
+                  onMover: (delta) => moverCircuito(c.id, delta, circuitos.map((x) => x.id)),
+                }}
                 r={res.circuitos[c.id]}
                 p={p}
                 aso={aso}
@@ -180,6 +185,16 @@ export function SeccionTablero({ p, t, res, aso, seleccionado, onSeleccionar }: 
         >
           + Agregar circuito
         </button>
+        {t.ordenManual !== undefined && (
+          <button
+            type="button"
+            className="boton chico"
+            title="Numera los circuitos otra vez según dónde está su protección en el riel, como antes de reordenarlos"
+            onClick={() => ordenDelRiel(t.id)}
+          >
+            Volver al orden del riel
+          </button>
+        )}
         {circuitos.length === 0 && <span className="panel-ayuda">Sin circuitos. También se crean desde el 3D, con una salida a circuito.</span>}
       </div>
     </section>
@@ -189,6 +204,8 @@ export function SeccionTablero({ p, t, res, aso, seleccionado, onSeleccionar }: 
 interface PropsFila {
   c: Circuito;
   numero: string;
+  /** Flechas para subir o bajar el circuito en la numeración (no en la línea general). */
+  mover?: { primero: boolean; ultimo: boolean; onMover: (delta: -1 | 1) => void };
   r: ResultadoCircuito | undefined;
   p: Proyecto;
   aso: Asociaciones;
@@ -198,7 +215,7 @@ interface PropsFila {
   onSeleccionar: (id: Id) => void;
 }
 
-function FilaCircuito({ c, numero, r, p, aso, fasesOpciones, salidas, seleccionado, onSeleccionar }: PropsFila) {
+function FilaCircuito({ c, numero, mover, r, p, aso, fasesOpciones, salidas, seleccionado, onSeleccionar }: PropsFila) {
   const lg = c.tipo === 'linea_general';
   const alim = c.tipo === 'alimentador';
   const especial = lg || alim;
@@ -214,7 +231,31 @@ function FilaCircuito({ c, numero, r, p, aso, fasesOpciones, salidas, selecciona
       onClick={() => onSeleccionar(c.id)}
       onFocusCapture={() => onSeleccionar(c.id)}
     >
-      <td className="col-numero">{numero}</td>
+      <td className="col-numero">
+        {numero}
+        {mover && (
+          <span className="orden-circuito">
+            <button
+              type="button"
+              aria-label={`Subir ${numero} (${c.nombre})`}
+              title="Subir en la numeración"
+              disabled={mover.primero}
+              onClick={() => mover.onMover(-1)}
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              aria-label={`Bajar ${numero} (${c.nombre})`}
+              title="Bajar en la numeración"
+              disabled={mover.ultimo}
+              onClick={() => mover.onMover(1)}
+            >
+              ▼
+            </button>
+          </span>
+        )}
+      </td>
       <td>
         <CeldaOpciones etiqueta={`Estado de ${c.nombre}`} valor={c.estado} opciones={OPCIONES_ESTADO} onCambiar={(v) => v && estadoCircuito(c.id, v)} />
       </td>

@@ -48,3 +48,23 @@ describe('migrarV1aV2', () => {
     expect(migrarV1aV2(datos)).toBe(datos);
   });
 });
+
+describe('versión 10', () => {
+  it('abre igual: sin orden manual, los circuitos se numeran según el riel', async () => {
+    const { proyecto, tablero, circuito } = await import('../helpers/constructores.ts');
+    const p = proyecto({ tableros: [tablero({ id: 'TG' })], circuitos: [circuito({ id: 'C1', tableroId: 'TG' })] });
+    const v10 = deserializarProyecto(JSON.stringify({ ...p, version: 10 }));
+    expect(v10.version).toBe(VERSION_ESQUEMA);
+    expect(v10.tableros[0]).not.toHaveProperty('ordenManual');
+    expect(v10.circuitos.map((c) => c.id)).toEqual(p.circuitos.map((c) => c.id));
+  });
+
+  it('el orden manual se guarda y se abre; mal formado, el archivo no se abre', async () => {
+    const { proyecto, tablero } = await import('../helpers/constructores.ts');
+    const { serializarProyecto } = await import('../../src/core/io/serializacion.ts');
+    const p = proyecto({ tableros: [tablero({ id: 'TG', ordenManual: ['C2', 'C1'] })] });
+    expect(deserializarProyecto(serializarProyecto(p)).tableros[0]?.ordenManual).toEqual(['C2', 'C1']);
+    const mal = { ...p, tableros: [{ ...p.tableros[0], ordenManual: 'C1' }] };
+    expect(() => deserializarProyecto(JSON.stringify(mal))).toThrow(/ordenManual/);
+  });
+});

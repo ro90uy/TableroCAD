@@ -196,6 +196,15 @@ export function migrarV9aV10(datos: Record<string, unknown>): Record<string, unk
   return { ...datos, planta: { ...pl, simbolos, tamanoSimbolosM: 0.25 } };
 }
 
+/**
+ * v10 → v11: aparece `Tablero.ordenManual` (orden de los circuitos elegido a
+ * mano), opcional. Los archivos v10 no lo tienen y siguen numerando en el
+ * orden del unifilar, así que no cambia nada. Congelada.
+ */
+export function migrarV10aV11(datos: Record<string, unknown>): Record<string, unknown> {
+  return datos;
+}
+
 /** MIGRACIONES[n] lleva un archivo de la versión n a la n + 1. */
 export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   1: migrarV1aV2,
@@ -207,6 +216,7 @@ export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   7: migrarV7aV8,
   8: migrarV8aV9,
   9: migrarV9aV10,
+  10: migrarV10aV11,
 };
 
 /**

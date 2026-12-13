@@ -220,15 +220,49 @@ export function estructuraTablero(p: Proyecto, tableroId: Id, res: ResultadoProy
     else sueltos.push(c);
   }
 
+  // Orden físico de los circuitos, como se recorre el dibujo: primero lo que
+  // cuelga de los aparatos de abajo, después las salidas del propio aparato.
+  const hijosDe = (id: Id | null) => maniobra.filter((x) => (padre.get(x.id) ?? null) === id);
+  const fisico: Id[] = [];
+  const recorrer = (d: Dispositivo) => {
+    hijosDe(d.id).forEach(recorrer);
+    for (const c of deAparato.get(d.id) ?? []) fisico.push(c.id);
+  };
+  hijosDe(null).forEach(recorrer);
+  for (const c of sueltos) fisico.push(c.id);
+
+  // Orden elegido a mano (Tablero.ordenManual): manda en la numeración. En el
+  // dibujo, las salidas de cada aparato y los aparatos hermanos van según su
+  // primer circuito; los que no figuran en la lista, al final, en orden físico.
+  const enTablero = new Set(fisico);
+  const manual = (t.ordenManual ?? []).filter((id, i, a) => enTablero.has(id) && a.indexOf(id) === i);
+  const rango = manual.length > 0 ? new Map([...manual, ...fisico.filter((id) => !manual.includes(id))].map((id, i) => [id, i])) : null;
+  const comparar = (x: number, y: number) => (x === y ? 0 : x < y ? -1 : 1);
+  const minimo = new Map<Id, number>();
+  const minimoDe = (d: Dispositivo): number => {
+    const guardado = minimo.get(d.id);
+    if (guardado !== undefined) return guardado;
+    const propios = (deAparato.get(d.id) ?? []).map((c) => rango?.get(c.id) ?? Infinity);
+    const m = Math.min(...propios, ...hijosDe(d.id).map(minimoDe));
+    minimo.set(d.id, m);
+    return m;
+  };
+  const hermanos = (id: Id | null) => (rango ? [...hijosDe(id)].sort((a, b) => comparar(minimoDe(a), minimoDe(b))) : hijosDe(id));
+  if (rango) {
+    const porRango = (a: Circuito, b: Circuito) => comparar(rango.get(a.id) ?? Infinity, rango.get(b.id) ?? Infinity);
+    for (const lista of deAparato.values()) lista.sort(porRango);
+    sueltos.sort(porRango);
+  }
+
   const salidas: SalidaUnifilar[] = [];
   const nueva = (c: Circuito) => {
-    const s = salidaDe(c, salidas.length + 1, res, tableros);
+    const s = salidaDe(c, rango ? (rango.get(c.id) ?? salidas.length) + 1 : salidas.length + 1, res, tableros);
     salidas.push(s);
     return s;
   };
   const armar = (d: Dispositivo): AparatoUnifilar => {
     const item = catalogo.aparatos.get(d.catalogoId);
-    const hijos = maniobra.filter((x) => padre.get(x.id) === d.id).map(armar);
+    const hijos = hermanos(d.id).map(armar);
     return {
       dispositivoId: d.id,
       ref: refs.get(d.id) ?? '?',
@@ -245,8 +279,10 @@ export function estructuraTablero(p: Proyecto, tableroId: Id, res: ResultadoProy
       dps: dpsDe.get(d.id) ?? [],
     };
   };
-  const raices = maniobra.filter((d) => padre.get(d.id) === null).map(armar);
+  const raices = hermanos(null).map(armar);
   const sinProteccion = sueltos.map(nueva);
+  // Con orden manual, el cuadro de cargas y la numeración van en ese orden.
+  if (rango) salidas.sort((a, b) => a.numero - b.numero);
 
   let origen: OrigenTablero;
   if (t.tipo === 'general') {
@@ -287,7 +323,8 @@ export function estructuraTablero(p: Proyecto, tableroId: Id, res: ResultadoProy
 
 /**
  * Orden de los circuitos de un tablero como en el unifilar (de izquierda a
- * derecha), para numerarlos igual en la tabla y en el plano.
+ * derecha, o el orden manual del tablero si lo tiene), para numerarlos igual
+ * en la tabla y en el plano.
  */
 export function ordenCircuitos(p: Proyecto, tableroId: Id, res: ResultadoProyecto, catalogo: Catalogo = CATALOGO): Id[] {
   return estructuraTablero(p, tableroId, res, catalogo)?.salidas.map((s) => s.circuitoId) ?? [];

@@ -1030,6 +1030,38 @@ body.arrastrando * {
 .col-numero {
   font-weight: 600;
   padding-inline: 8px !important;
+  white-space: nowrap;
+}
+
+/* Flechas para subir o bajar un circuito en la numeración. */
+.orden-circuito {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.orden-circuito button {
+  font-size: 8px;
+  line-height: 1;
+  padding: 1px 3px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.orden-circuito button:hover:not(:disabled),
+.orden-circuito button:focus-visible {
+  border-color: var(--borde-fuerte);
+  background: #fff;
+  color: var(--acento-oscuro);
+}
+
+.orden-circuito button:disabled {
+  opacity: 0.25;
+  cursor: default;
 }
 
 .celda {
