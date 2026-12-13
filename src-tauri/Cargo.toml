@@ -1,6 +1,6 @@
 [package]
 name = "tablerocad"
-version = "0.0.1"
+version = "0.0.2"
 description = "TableroCAD: tableros eléctricos en 3D, unifilar y cálculo de secciones según el RBT de UTE"
 edition = "2021"
 license = "MIT"

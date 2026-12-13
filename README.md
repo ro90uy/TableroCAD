@@ -3,9 +3,10 @@
 Programa de escritorio para Windows, libre y gratuito, para electricistas instaladores de Uruguay. Sirve para:
 
 - **Armar el tablero en 3D**: gabinete, rieles, térmicas, diferenciales, protectores de tensión y de sobretensiones, peines, borneras y cables con sus terminales.
-- **Sacar el esquema unifilar** automáticamente, con el cuadro de cargas y el rótulo. Se exporta en SVG o PDF.
+- **Sacar el esquema unifilar** automáticamente, con el cuadro de cargas y el rótulo. Se exporta en SVG, PDF o DXF.
 - **Calcular la sección de los conductores** según el Reglamento de Baja Tensión (RBT) de UTE: corriente admisible con sus factores de corrección, caída de tensión desde el ICP, sección mínima, conductor de protección, neutro, diferencial y balance de fases.
-- **Dibujar la planta**: se importa un DXF o se dibuja en el programa. Encima van los símbolos eléctricos y el recorrido de cada circuito, y la longitud medida pasa al cálculo. La planta se exporta en DXF o en PDF a escala.
+- **Verificar los ductos**: cada caño con los circuitos que lleva, su ocupación según las tablas del RBT y el diámetro mínimo.
+- **Dibujar la planta**: se importa un DXF (con sus sombreados) o se dibuja en el programa. Encima van los símbolos eléctricos y el recorrido de cada circuito, y la longitud medida pasa al cálculo. La planta se exporta en DXF o en PDF a escala.
 - **Sacar la lista de materiales** (y la de desmontaje en una reforma) en CSV para Excel, y la **memoria de cálculo** en PDF.
 
 Se trabaja por proyectos (archivos `.tablero`), con tablero general y tableros seccionales. Sirve para obra nueva o para reforma: cada elemento es **existente**, **nuevo** o **a retirar**, y eso se distingue en el 3D, el unifilar, la planta y los materiales.
@@ -61,6 +62,10 @@ Los PDF del RBT no están en el repositorio porque son documentos de UTE: se baj
 ## Colaborar
 
 Toda ayuda suma: probar el programa en obras reales, revisar los datos de la norma contra el reglamento, mejorar los símbolos o agregar funciones. Si cambiás un valor normativo, poné en el JSON el capítulo, el numeral y la tabla de donde sale.
+
+## Cambios
+
+Lo nuevo de cada versión está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

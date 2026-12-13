@@ -102,3 +102,18 @@ Trabajá **de a una fase**. Al cerrar cada una:
 - Ícono y nombre del ejecutable.
 - Revisión del peso del instalador y del tiempo de arranque.
 - **Acepta si:** el instalador final pesa menos de 20 MB y un proyecto completo de vivienda se puede hacer de punta a punta.
+
+## Mejoras anotadas para después (2026-12-13)
+
+Las pidió Rodrigo al cerrar la versión 0.0.2, en este orden:
+
+1. **Instalaciones en bandeja.** Hoy el cálculo contempla conductos y cables al aire. Faltan las bandejas: el método de instalación, los factores de agrupamiento según la disposición y la cantidad de bandejas (RBT cap. III, Tablas I y II) y su ocupación.
+2. **Ductos y bandejas en la planta.** Dibujar su recorrido sobre la planta, que el largo salga de ahí (como el de los circuitos) y sumar las curvas (cap. IV, Tabla VIII: 32 mm, 20 %; 38 mm, 20 %; 50 mm, 25 %) y los tramos de más de 10 m entre cajas.
+3. **Puesta a tierra.** Agregar la toma de tierra (electrodo y conductor de tierra) para conectarla a la bornera de tierra de los tableros. Que la bornera de tierra del tablero general pueda derivar el conductor de protección a los tableros seccionales.
+4. **Componentes personalizados.** Que cada usuario pueda crear sus propios componentes (por ejemplo, una fuente de 24 V o un contactor), con sus medidas, sus bornes y sus datos, y usarlos en el tablero como los del catálogo.
+
+Siguen pendientes, de antes:
+
+- Reglas del RBT por tipo de local y de vivienda: diferencial de 10 mA en baños con radiadores y duchas de clubes y de 30 mA en tambos y lavaderos (caps. IX y XII); lámparas de descarga, potencia × 1,3 (cap. XVII); nivel de electrificación de la vivienda (cap. VII); varios motores en un alimentador (cap. XIX 1.1.2); potencia mínima de dimensionado (7,4 kW monofásica, 12 kW trifásica, cap. XXIV 9.5); resistencia de tierra y diferencial (R ≤ 50/IΔn); límite de carga de los aparatos monofásicos (cap. II 9 b).
+- Mejorar los símbolos de la planta (con la hoja de símbolos de Rodrigo).
+- Microgeneración y autoconsumo en el unifilar (caps. XXVIII y XXIX), cortocircuito y selectividad, plano de puesta a tierra y certificado de ensayos.
