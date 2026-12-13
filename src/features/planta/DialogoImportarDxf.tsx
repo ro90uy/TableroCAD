@@ -50,6 +50,7 @@ const NOMBRE_TIPO: Record<string, string> = {
   texto: 'textos',
   muro: 'muros',
   cota: 'cotas',
+  sombreado: 'sombreados',
 };
 
 export function DialogoImportarDxf({ nombre, conversion, onCerrar }: { nombre: string; conversion: ConversionDxf; onCerrar: () => void }) {
@@ -120,7 +121,7 @@ export function DialogoImportarDxf({ nombre, conversion, onCerrar }: { nombre: s
       </p>
       {omitidas.length > 0 && (
         <p className="panel-ayuda">
-          No se importan: {omitidas.map(([t, n]) => `${NOMBRE_OMITIDA[t] ?? t} (${n})`).join(', ')}. La planta lleva líneas, arcos, círculos y textos.
+          No se importan: {omitidas.map(([t, n]) => `${NOMBRE_OMITIDA[t] ?? t} (${n})`).join(', ')}. La planta lleva líneas, arcos, círculos, textos y sombreados.
         </p>
       )}
       <label className="campo-casilla">

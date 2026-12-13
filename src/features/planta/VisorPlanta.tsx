@@ -19,7 +19,7 @@ import type * as THREE from 'three';
 import { focoEnCampo } from '../../app/atajos.ts';
 import type { CapaPlanta, EntidadPlanta, Id, Punto2 } from '../../core/model/tipos.ts';
 import { fmt } from '../../core/norma/dato.ts';
-import { cajaDeTodas, cajaVacia, distancia, esquinasMuro, geometriaCota, textoDe, type TextoUbicado } from '../../core/planta/geometria.ts';
+import { arcoPorTresPuntos, cajaDeTodas, cajaVacia, distancia, esquinasMuro, geometriaCota, puntosArco, textoDe, type TextoUbicado } from '../../core/planta/geometria.ts';
 import { crearIndice, entidadEnVarios, entidadesEnVentana, type IndicePlanta } from '../../core/planta/indice.ts';
 import { TOLERANCIA_UNION_M } from '../../core/planta/longitud.ts';
 import { aDistancia, buscarSnap, orto, type Snap } from '../../core/planta/snaps.ts';
@@ -112,6 +112,7 @@ const AYUDA: Record<HerramientaPlanta, [string, string]> = {
   linea: ['Clic en el primer punto.', 'Clic en el siguiente punto, o tipeá el largo y Enter. Esc termina.'],
   polilinea: ['Clic en el primer punto.', 'Clic en el siguiente punto o tipeá el largo. Enter o clic derecho termina; clic en el primero la cierra.'],
   rectangulo: ['Clic en una esquina.', 'Clic en la esquina opuesta.'],
+  arco: ['Clic en el inicio del arco.', 'Clic en un punto por donde pasa el arco.'],
   muro: ['Clic en el inicio del eje del muro.', 'Clic en el siguiente punto del eje, o tipeá el largo y Enter. Esc termina.'],
   texto: ['Clic donde va el texto.', ''],
   cota: ['Clic en el primer punto a acotar.', 'Clic en el segundo punto.'],
@@ -299,6 +300,19 @@ export function VisorPlanta() {
           trazar([a, [p[0], a[1]], p, [a[0], p[1]]], true);
           break;
         }
+        case 'arco': {
+          // Con dos puntos marcados, el cursor es el final: el arco pasa por el segundo.
+          const arco = pts.length === 2 ? arcoPorTresPuntos(pts[0] as Punto2, pts[1] as Punto2, p) : null;
+          if (arco) {
+            const puntosA = puntosArco(arco.centro, arco.radio, arco.inicio, arco.fin);
+            trazar(puntosA);
+            ctx.font = '12px "Segoe UI", Arial, sans-serif';
+            ctx.fillStyle = COLOR_ELEGIDO;
+            ctx.textAlign = 'left';
+            ctx.fillText(`R ${fmt(arco.radio, 2)} m`, cursor.current.px + 14, cursor.current.py + 18);
+          } else trazar([...pts, p]);
+          break;
+        }
         case 'cota':
           if (pts.length === 1) trazar([ult, p]);
           else {
@@ -323,7 +337,7 @@ export function VisorPlanta() {
           break;
       }
       // Largo del tramo que se está dibujando, junto al cursor.
-      if (d.herramienta !== 'rectangulo' && !(d.herramienta === 'cota' && pts.length === 2)) {
+      if (d.herramienta !== 'rectangulo' && !(d.herramienta === 'arco' && pts.length === 2) && !(d.herramienta === 'cota' && pts.length === 2)) {
         ctx.font = '12px "Segoe UI", Arial, sans-serif';
         ctx.fillStyle = COLOR_ELEGIDO;
         ctx.textAlign = 'left';
@@ -532,7 +546,7 @@ export function VisorPlanta() {
       if (ui.conSnaps) snap = buscarSnapTodo(crudo, RADIO_SNAP_PX / (cam?.zoom ?? 1));
       const ult = puntos.current[puntos.current.length - 1];
       // El ortogonal no aplica a la cota (se ubica a mano) ni al rectángulo (sus lados ya son ortogonales).
-      const usaOrto = ui.orto && ult && (!snap || snap.tipo === 'grilla') && d.herramienta !== 'cota' && d.herramienta !== 'rectangulo' && !agarre.current;
+      const usaOrto = ui.orto && ult && (!snap || snap.tipo === 'grilla') && d.herramienta !== 'cota' && d.herramienta !== 'rectangulo' && d.herramienta !== 'arco' && !agarre.current;
       punto = usaOrto && ult ? orto(ult, snap?.punto ?? crudo) : (snap?.punto ?? crudo);
       if (usaOrto && snap?.tipo === 'grilla') snap = null;
     }
@@ -599,6 +613,20 @@ export function VisorPlanta() {
           if (Math.abs(p[0] - ult[0]) > 1e-9 && Math.abs(p[1] - ult[1]) > 1e-9) {
             dibujar([{ tipo: 'polilinea', puntos: [ult, [p[0], ult[1]], p, [ult[0], p[1]]], cerrada: true }]);
           }
+          reiniciar();
+        }
+        break;
+      case 'arco':
+        if (pts.length < 2) {
+          if (!ult || distancia(ult, p) > 1e-9) marcar([...pts, p]);
+          if (puntos.current.length === 2) useCursorPlanta.setState({ ayuda: 'Clic en el final del arco.' });
+        } else {
+          const arco = arcoPorTresPuntos(pts[0] as Punto2, pts[1] as Punto2, p);
+          if (!arco) {
+            mostrarMensaje('Los tres puntos están alineados: no forman un arco.', 'error');
+            break;
+          }
+          dibujar([{ tipo: 'arco', ...arco }]);
           reiniciar();
         }
         break;

@@ -5,7 +5,7 @@ import type { EntidadPlanta, Proyecto } from '../model/tipos.ts';
 import { deserializarProyecto, serializarProyecto } from '../io/serializacion.ts';
 import type { ResultadoOperacion } from '../tablero/operaciones.ts';
 import { aMetros, colorDeCapa, convertirDxf, decodificarDxf, FACTOR_UNIDAD, leerDxf, lejosDelOrigen, renglonesMtext, textoDxf, unidadSugerida } from './dxf.ts';
-import { cajaDe, cajaDeTodas, geometriaCota, puntosNotables, segmentosDe } from './geometria.ts';
+import { anidarContornos, arcoPorTresPuntos, barrido, cajaDe, cajaDeTodas, geometriaCota, puntosNotables, segmentosDe } from './geometria.ts';
 import { crearIndice, entidadEn, entidadesEnVentana } from './indice.ts';
 import {
   agregarCapa,
@@ -113,6 +113,78 @@ describe('importación de DXF', () => {
   });
 });
 
+describe('sombreados (HATCH) del DXF', () => {
+  const dxf = (pares: (string | number)[]) => `${pares.join('\n')}\n`;
+  const cuadradoPolilinea = (x: number, y: number, l: number) => [92, 2, 72, 0, 73, 1, 93, 4, 10, x, 20, y, 10, x + l, 20, y, 10, x + l, 20, y + l, 10, x, 20, y + l, 97, 0];
+  const texto = dxf([
+    0, 'SECTION', 2, 'HEADER', 9, '$INSUNITS', 70, 6, 0, 'ENDSEC',
+    0, 'SECTION', 2, 'BLOCKS',
+    0, 'BLOCK', 8, '0', 2, 'MANCHA', 70, 0, 10, 0, 20, 0, 30, 0, 3, 'MANCHA',
+    0, 'HATCH', 8, '0', 2, 'SOLID', 70, 1, 71, 0, 91, 1, ...cuadradoPolilinea(0, 0, 1), 75, 0, 76, 1, 98, 0,
+    0, 'ENDBLK', 8, '0',
+    0, 'ENDSEC',
+    0, 'SECTION', 2, 'ENTITIES',
+    // Sólido con un hueco.
+    0, 'HATCH', 8, 'PISOS', 10, 0, 20, 0, 30, 0, 210, 0, 220, 0, 230, 1, 2, 'SOLID', 70, 1, 71, 0, 91, 2,
+    ...cuadradoPolilinea(0, 0, 10), ...cuadradoPolilinea(2, 2, 6), 75, 0, 76, 1, 98, 0,
+    // Trama con aristas: línea, arco antihorario de (4, 0) a (4, 4) por (6, 2) y línea de vuelta.
+    0, 'HATCH', 8, 'TRAMA', 2, 'ANSI31', 70, 0, 71, 0, 91, 1,
+    92, 1, 93, 3,
+    72, 1, 10, 0, 20, 0, 11, 4, 21, 0,
+    72, 2, 10, 4, 20, 2, 40, 2, 50, 270, 51, 90, 73, 1,
+    72, 1, 10, 4, 20, 4, 11, 0, 21, 0,
+    97, 0, 75, 0, 76, 1, 52, 0, 41, 1, 77, 0, 78, 1, 53, 45, 43, 0, 44, 0, 45, -0.088, 46, 0.088, 79, 0, 98, 0,
+    // Arco horario: de (4, 0) a (0, 0) por abajo (AutoCAD guarda los ángulos reflejados: 0 y 180).
+    0, 'HATCH', 8, 'HORARIO', 2, 'SOLID', 70, 1, 71, 0, 91, 1,
+    92, 1, 93, 2,
+    72, 1, 10, 0, 20, 0, 11, 4, 21, 0,
+    72, 2, 10, 2, 20, 0, 40, 2, 50, 0, 51, 180, 73, 0,
+    97, 0, 75, 0, 76, 1, 98, 0,
+    // El bloque, insertado dos veces (la segunda al doble).
+    0, 'INSERT', 8, 'MANCHAS', 2, 'MANCHA', 10, 100, 20, 0, 30, 0,
+    0, 'INSERT', 8, 'MANCHAS', 2, 'MANCHA', 10, 200, 20, 0, 30, 0, 41, 2, 42, 2, 43, 1,
+    0, 'ENDSEC', 0, 'EOF',
+  ]);
+  const conv = convertirDxf(leerDxf(texto));
+  const sombreados = (capa: string) => conv.entidades.filter((e) => e.capaNombre === capa && e.tipo === 'sombreado');
+
+  it('lee los contornos de polilínea, con su hueco, y si es sólido', () => {
+    const [pisos] = sombreados('PISOS');
+    expect(pisos?.tipo === 'sombreado' && pisos.solido).toBe(true);
+    if (pisos?.tipo !== 'sombreado') throw new Error('sin sombreado');
+    expect(pisos.contornos.map((c) => c[0])).toEqual([
+      [0, 0],
+      [2, 2],
+    ]);
+    const rellenos = anidarContornos(pisos.contornos);
+    expect(rellenos).toHaveLength(1);
+    expect(rellenos[0]?.huecos).toHaveLength(1);
+    expect(conv.omitidas).toEqual({});
+  });
+
+  it('lee aristas: líneas y arcos en los dos sentidos', () => {
+    const [trama] = sombreados('TRAMA');
+    if (trama?.tipo !== 'sombreado') throw new Error('sin sombreado');
+    expect(trama.solido).toBe(false);
+    const xs = trama.contornos[0]?.map((q) => q[0]) ?? [];
+    // El arco sale hacia la derecha hasta x = 6.
+    expect(Math.max(...xs)).toBeCloseTo(6, 6);
+    const [hor] = sombreados('HORARIO');
+    if (hor?.tipo !== 'sombreado') throw new Error('sin sombreado');
+    const ys = hor.contornos[0]?.map((q) => q[1]) ?? [];
+    expect(Math.min(...ys)).toBeCloseTo(-2, 6);
+    expect(Math.max(...ys)).toBeCloseTo(0, 6);
+  });
+
+  it('los de los bloques se insertan con la posición y la escala del bloque', () => {
+    const manchas = sombreados('MANCHAS');
+    expect(manchas).toHaveLength(2);
+    const cajas = manchas.map((e) => cajaDe(e));
+    expect(cajas[0]).toEqual({ minX: 100, minY: 0, maxX: 101, maxY: 1 });
+    expect(cajas[1]).toEqual({ minX: 200, minY: 0, maxX: 202, maxY: 2 });
+  });
+});
+
 describe('geometría, índice y snaps', () => {
   const linea = (id: string, a: [number, number], b: [number, number]): EntidadPlanta => ({ id, capaId: 'c', tipo: 'linea', a, b });
   const entidades: EntidadPlanta[] = [
@@ -155,6 +227,51 @@ describe('geometría, índice y snaps', () => {
     expect(g.texto.texto).toBe('4,00');
     expect(g.texto.rotacion).toBeCloseTo(0, 9); // de derecha a izquierda se gira 180°
     expect(g.segmentos.length % 4).toBe(0);
+  });
+});
+
+describe('arco por tres puntos', () => {
+  it('pasa por los tres puntos y se guarda antihorario', () => {
+    // Medio círculo de radio 2 centrado en el origen, por arriba: (2, 0) → (0, 2) → (−2, 0).
+    const a = arcoPorTresPuntos([2, 0], [0, 2], [-2, 0]);
+    expect(a?.centro[0]).toBeCloseTo(0, 12);
+    expect(a?.centro[1]).toBeCloseTo(0, 12);
+    expect(a?.radio).toBeCloseTo(2, 12);
+    expect(a?.inicio).toBeCloseTo(0, 12);
+    expect(a?.fin).toBeCloseTo(Math.PI, 12);
+    // El mismo arco marcado al revés (horario) da el mismo arco.
+    const b = arcoPorTresPuntos([-2, 0], [0, 2], [2, 0]);
+    expect(b?.inicio).toBeCloseTo(0, 12);
+    expect(b?.fin).toBeCloseTo(Math.PI, 12);
+    // Por abajo: el barrido va de π a 2π y el punto del medio queda en (0, −2).
+    const c = arcoPorTresPuntos([2, 0], [0, -2], [-2, 0]);
+    if (!c) throw new Error('sin arco');
+    const medio = c.inicio + barrido(c.inicio, c.fin) / 2;
+    expect(c.centro[0] + c.radio * Math.cos(medio)).toBeCloseTo(0, 12);
+    expect(c.centro[1] + c.radio * Math.sin(medio)).toBeCloseTo(-2, 12);
+  });
+
+  it('con puntos alineados o repetidos no hay arco', () => {
+    expect(arcoPorTresPuntos([0, 0], [1, 1], [2, 2])).toBeNull();
+    expect(arcoPorTresPuntos([0, 0], [0, 0], [2, 2])).toBeNull();
+    expect(arcoPorTresPuntos([1, 1], [1, 1], [1, 1])).toBeNull();
+  });
+});
+
+describe('rellenos de los sombreados (par-impar)', () => {
+  const cuadrado = (x: number, y: number, l: number): [number, number][] => [
+    [x, y],
+    [x + l, y],
+    [x + l, y + l],
+    [x, y + l],
+  ];
+  it('un contorno dentro de otro es un hueco; uno dentro del hueco vuelve a ser relleno', () => {
+    const r = anidarContornos([cuadrado(0, 0, 10), cuadrado(2, 2, 6), cuadrado(4, 4, 2), cuadrado(20, 0, 3)]);
+    expect(r.map((x) => [x.exterior[0], x.huecos.map((h) => h[0])])).toEqual([
+      [[0, 0], [[2, 2]]],
+      [[4, 4], []],
+      [[20, 0], []],
+    ]);
   });
 });
 

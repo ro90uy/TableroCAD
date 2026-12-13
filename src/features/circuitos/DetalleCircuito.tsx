@@ -9,7 +9,7 @@ import { fmt } from '../../core/norma/dato.ts';
 import { NORMA_UTE } from '../../core/norma/ute.ts';
 import { fasesDeTablero } from '../../core/tablero/circuitos.ts';
 import { CampoNumero, CampoOpciones, CampoTexto } from '../../ui/Campos.tsx';
-import { ESTADO_CORTO, OPCIONES_COMANDO, OPCIONES_RECEPTOR, OPCIONES_TIPO_CIRCUITO, opcionesFases, textoFases } from '../../ui/etiquetas.ts';
+import { ESTADO_CORTO, OPCIONES_COMANDO, OPCIONES_RECEPTOR, OPCIONES_TIPO_CIRCUITO, OPCIONES_TIPO_CONDUCTO, opcionesFases, textoFases } from '../../ui/etiquetas.ts';
 import { confirmar } from '../../app/archivo.ts';
 import { borrarCircuito, editarCircuito, estadoCircuito } from './acciones.ts';
 import { InsigniaResultado } from './InsigniaResultado.tsx';
@@ -37,6 +37,7 @@ function Resultados({ r, c }: { r: ResultadoCircuito; c: Circuito }) {
     ['Caída total desde el ICP', r.duAcumuladaPct === null ? '—' : `${num(r.duAcumuladaPct, 2)} %`],
     ['PE', c.tipo === 'linea_general' ? 'no lleva' : `${num(r.seccionPE)} mm²`],
     ['Neutro', r.seccionNeutro === null ? '—' : `${num(r.seccionNeutro)} mm²`],
+    ...(c.conducto.tipo !== null ? [['Conducto mínimo', r.conductoMinimo?.texto ?? '—'] as [string, string]] : []),
     ['Diferencial', r.diferencial === null ? '—' : r.diferencial.requiere ? (r.diferencial.idnMa === null ? 'requiere (IΔn no fijado)' : `requiere ${num(r.diferencial.idnMa)} mA`) : 'no requiere'],
   ];
   return (
@@ -59,6 +60,16 @@ export function DetalleCircuito({ p, id, r, numero, onBorrado }: { p: Proyecto; 
   const alim = c.tipo === 'alimentador';
   const fasesOp = t ? opcionesFases(fasesDeTablero(p, t), p.suministro.esquemaTierra === 'IT') : [];
   const cambiar = (cambios: Parameters<typeof editarCircuito>[1]) => editarCircuito(c.id, cambios);
+  // Con tipo de conducto, el diámetro se elige de su tabla (los metálicos, en pulgadas); uno cargado antes que no está, se conserva.
+  const tablaConducto = c.conducto.tipo ? NORMA_UTE.norma?.conductos.porTipo[c.conducto.tipo] : null;
+  const diametros = tablaConducto
+    ? [
+        ...tablaConducto.diametros.map((d) => ({ valor: d.mm, texto: d.texto.endsWith('mm') ? d.texto : `${d.texto} (${d.mm} mm)` })),
+        ...(c.conducto.diametroMm !== null && !tablaConducto.diametros.some((d) => d.mm === c.conducto.diametroMm)
+          ? [{ valor: c.conducto.diametroMm, texto: `${fmt(c.conducto.diametroMm)} mm (no está en la tabla)` }]
+          : []),
+      ]
+    : null;
 
   return (
     <div className="detalle-circuito">
@@ -170,7 +181,24 @@ export function DetalleCircuito({ p, id, r, numero, onBorrado }: { p: Proyecto; 
         placeholder="Ej.: embutido en pared"
         onConfirmar={(v) => cambiar({ conducto: { ...c.conducto, emplazamiento: v } })}
       />
-      <CampoNumero etiqueta="Conducto: diámetro" valor={c.conducto.diametroMm} unidad="mm" onConfirmar={(v) => cambiar({ conducto: { ...c.conducto, diametroMm: v } })} />
+      <CampoOpciones
+        etiqueta="Conducto: tipo (RBT cap. IV)"
+        valor={c.conducto.tipo}
+        opciones={OPCIONES_TIPO_CONDUCTO}
+        vacio="Sin elegir (no se verifica)"
+        onCambiar={(v) => cambiar({ conducto: { ...c.conducto, tipo: v } })}
+      />
+      {diametros ? (
+        <CampoOpciones
+          etiqueta="Conducto: diámetro"
+          valor={c.conducto.diametroMm}
+          opciones={diametros}
+          vacio="Sin elegir"
+          onCambiar={(v) => cambiar({ conducto: { ...c.conducto, diametroMm: v } })}
+        />
+      ) : (
+        <CampoNumero etiqueta="Conducto: diámetro" valor={c.conducto.diametroMm} unidad="mm" onConfirmar={(v) => cambiar({ conducto: { ...c.conducto, diametroMm: v } })} />
+      )}
 
       {r && r.traza.length > 0 && (
         <>

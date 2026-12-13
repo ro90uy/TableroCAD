@@ -18,6 +18,7 @@ import {
   type NormaUte,
   type ReglaSeccion,
   type ResultadoCargaNorma,
+  type TablaConducto,
   type TablaIz,
   type TramoRegla,
 } from './tipos.ts';
@@ -354,6 +355,42 @@ const LECTORES: Lectores = {
     return {
       ...cab,
       maximoPorProteccion: l.porClaves(o['maximoPorProteccion'], 'maximoPorProteccion', ['luz', 'toma'], (v, r) => l.numero(v, r)),
+    };
+  },
+
+  conductos(l, o, cab) {
+    const tipos = ['aislante_liviano', 'aislante_mediano', 'aislante_pesado', 'metalico_liviano', 'metalico_pesado'] as const;
+    return {
+      ...cab,
+      porTipo: l.porClaves(o['porTipo'], 'porTipo', tipos, (v, r) => {
+        // Una tabla en null: todavía no cargada.
+        if (v === null) {
+          l.pendiente(r);
+          return null;
+        }
+        const t = l.objeto(v, r);
+        if (!t) return null;
+        const diametros: { mm: number; texto: string }[] = [];
+        l.lista(t['diametros'], `${r}.diametros`).forEach((d, i) => {
+          const od = l.objeto(d, `${r}.diametros[${i}]`);
+          const mm = od ? l.numero(od['mm'], `${r}.diametros[${i}].mm`) : null;
+          const texto = od ? l.texto(od['texto'], `${r}.diametros[${i}].texto`) : null;
+          if (mm !== null && texto !== null) diametros.push({ mm, texto });
+        });
+        if (diametros.some((d, i) => i > 0 && d.mm <= (diametros[i - 1] as { mm: number }).mm)) l.error(`${r}.diametros`, 'tienen que ir de menor a mayor');
+        const conductores: TablaConducto['conductores'] = [];
+        const filas = l.objeto(t['conductores'], `${r}.conductores`);
+        for (const k of filas ? l.claves(filas) : []) {
+          const seccion = Number(k);
+          const rf = `${r}.conductores["${k}"]`;
+          if (!(seccion > 0)) l.error(rf, 'la clave tiene que ser una sección en mm²');
+          const valores = l.lista(filas?.[k], rf).map((x, i) => l.numero(x, `${rf}[${i}]`, 0, true));
+          if (valores.length !== diametros.length) l.error(rf, `tiene que traer un valor por diámetro (${diametros.length})`);
+          conductores.push({ seccion, valores });
+        }
+        conductores.sort((a, b) => a.seccion - b.seccion);
+        return { tabla: l.texto(t['tabla'], `${r}.tabla`) ?? '', diametros, conductores };
+      }),
     };
   },
 

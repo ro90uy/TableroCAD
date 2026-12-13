@@ -1,6 +1,6 @@
 /**
- * Exportación del unifilar a SVG (una hoja) y a PDF (todas las hojas, una por
- * página). jsPDF y svg2pdf.js se cargan recién al exportar. Dentro de Tauri se
+ * Exportación del unifilar a SVG (una hoja), a PDF (todas las hojas, una por
+ * página) y a DXF (todas las hojas, una al lado de la otra). jsPDF y svg2pdf.js se cargan recién al exportar. Dentro de Tauri se
  * guarda con el diálogo nativo; en el navegador (desarrollo), se descarga.
  */
 import type { FormatoHoja, HojaUnifilar } from '../../core/unifilar/hojas.ts';
@@ -67,6 +67,13 @@ export async function armarPdf(hojas: readonly HojaUnifilar[], formato: FormatoH
   }
   pdf.setProperties({ title: hojas[0]?.titulo ?? 'Unifilar', creator: 'TableroCAD' });
   return new Uint8Array(pdf.output('arraybuffer'));
+}
+
+/** DXF con todas las hojas, una al lado de la otra (core/unifilar/dxf.ts). */
+export async function exportarDxf(hojas: readonly HojaUnifilar[], nombre: string): Promise<boolean> {
+  const { unifilarADxf } = await import('../../core/unifilar/dxf.ts');
+  const { codificarDxf } = await import('../../core/planta/dxfSalida.ts');
+  return guardarArchivo(codificarDxf(unifilarADxf(hojas)), nombre, 'dxf', 'Dibujo DXF', 'application/dxf', 'Exportar unifilar');
 }
 
 export async function exportarPdf(hojas: readonly HojaUnifilar[], formato: FormatoHoja, nombre: string, titulo?: string): Promise<boolean> {

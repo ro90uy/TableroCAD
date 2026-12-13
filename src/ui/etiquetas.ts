@@ -1,5 +1,5 @@
 /** Textos de la interfaz para valores del modelo. */
-import type { Destino, EsquemaTierra, Estado, Fase, Funcion, Proyecto, Tablero, TipoCircuito, TipoReceptor, TipoTerminal } from '../core/model/tipos.ts';
+import type { Destino, EsquemaTierra, Estado, Fase, Funcion, Proyecto, Tablero, TipoCircuito, TipoConducto, TipoReceptor, TipoTerminal } from '../core/model/tipos.ts';
 
 export const ETIQUETA_FUNCION: Record<Funcion, string> = {
   L1: 'R (L1)',
@@ -73,6 +73,15 @@ export const OPCIONES_RECEPTOR: { valor: TipoReceptor; texto: string }[] = [
 export const OPCIONES_COMANDO: { valor: 'manual' | 'automatico'; texto: string }[] = [
   { valor: 'manual', texto: 'Manual' },
   { valor: 'automatico', texto: 'Automático' },
+];
+
+/** Tipos de conducto de las Tablas I a V del RBT, cap. IV. */
+export const OPCIONES_TIPO_CONDUCTO: { valor: TipoConducto; texto: string }[] = [
+  { valor: 'aislante_liviano', texto: 'Aislante liviano (PVC, Tabla I)' },
+  { valor: 'aislante_mediano', texto: 'Aislante mediano (PVC, Tabla II)' },
+  { valor: 'aislante_pesado', texto: 'Aislante pesado (PVC, Tabla III)' },
+  { valor: 'metalico_liviano', texto: 'Metálico liviano (Tabla IV)' },
+  { valor: 'metalico_pesado', texto: 'Metálico pesado (Tabla V)' },
 ];
 
 /** Texto corto del estado, para columnas angostas. */

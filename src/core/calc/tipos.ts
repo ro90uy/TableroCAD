@@ -28,6 +28,7 @@ export type CodigoAviso =
   | 'desequilibrio_excedido'
   | 'bocas_excedidas'
   | 'motor_monofasico_potencia'
+  | 'conducto_chico'
   | 'sin_dato';
 
 export interface Aviso {
@@ -72,6 +73,8 @@ export interface ResultadoCircuito {
   duAcumuladaPct: number | null;
   seccionPE: number | null;
   seccionNeutro: number | null;
+  /** Diámetro mínimo del conducto elegido (RBT cap. IV), si el circuito tiene tipo de conducto. */
+  conductoMinimo: { mm: number; texto: string } | null;
   diferencial: { requiere: boolean; idnMa: number | null } | null;
   estado: EstadoCalculo;
   avisos: Aviso[];

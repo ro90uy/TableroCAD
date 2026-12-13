@@ -7,7 +7,7 @@ import { SNAPS_POR_DEFECTO, type OpcionesSnap } from '../core/planta/snaps.ts';
  * el historial. Los valores de dibujo (espesor de muro, altura de texto) son
  * solo puntos de partida que el usuario cambia; no son normativos.
  */
-export type HerramientaPlanta = 'seleccionar' | 'linea' | 'polilinea' | 'rectangulo' | 'muro' | 'texto' | 'cota' | 'medir' | 'simbolo' | 'trazado';
+export type HerramientaPlanta = 'seleccionar' | 'linea' | 'polilinea' | 'rectangulo' | 'arco' | 'muro' | 'texto' | 'cota' | 'medir' | 'simbolo' | 'trazado';
 
 interface EstadoPlantaUI {
   herramienta: HerramientaPlanta;

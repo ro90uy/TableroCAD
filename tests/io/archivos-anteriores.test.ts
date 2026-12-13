@@ -68,3 +68,29 @@ describe('versión 10', () => {
     expect(() => deserializarProyecto(JSON.stringify(mal))).toThrow(/ordenManual/);
   });
 });
+
+describe('versión 11', () => {
+  it('el conducto de cada circuito queda sin tipo (no se verifica hasta elegirlo)', async () => {
+    const { proyecto, tablero, circuito } = await import('../helpers/constructores.ts');
+    const p = proyecto({ tableros: [tablero({ id: 'TG' })], circuitos: [circuito({ id: 'C1', tableroId: 'TG' })] });
+    // Un archivo v11: el conducto no tenía tipo.
+    const crudo = JSON.parse(JSON.stringify({ ...p, version: 11 })) as { circuitos: { conducto: Record<string, unknown> }[] };
+    for (const c of crudo.circuitos) delete c.conducto['tipo'];
+    const v11 = deserializarProyecto(JSON.stringify(crudo));
+    expect(v11.version).toBe(VERSION_ESQUEMA);
+    expect(v11.circuitos.every((c) => c.conducto.tipo === null)).toBe(true);
+  });
+
+  it('los sombreados de la planta se guardan y se abren; mal formados, el archivo no se abre', async () => {
+    const { proyecto, tablero } = await import('../helpers/constructores.ts');
+    const { serializarProyecto } = await import('../../src/core/io/serializacion.ts');
+    const p = proyecto({ tableros: [tablero({ id: 'TG' })] });
+    p.planta.capas = [{ id: 'K', nombre: 'PISOS', color: '#888888', visible: true, bloqueada: false }];
+    p.planta.entidades = [
+      { id: 'H', capaId: 'K', tipo: 'sombreado', solido: true, contornos: [[[0, 0], [2, 0], [2, 2]]] },
+    ];
+    expect(deserializarProyecto(serializarProyecto(p)).planta.entidades).toEqual(p.planta.entidades);
+    const mal = { ...p, planta: { ...p.planta, entidades: [{ id: 'H', capaId: 'K', tipo: 'sombreado', contornos: [[[0, 0], [2, 0], [2, 2]]] }] } };
+    expect(() => deserializarProyecto(JSON.stringify(mal))).toThrow(/solido/);
+  });
+});

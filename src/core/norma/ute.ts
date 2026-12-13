@@ -7,6 +7,7 @@ import caidaTension from '../../data/norma-ute/caida-tension.json';
 import coloresConductores from '../../data/norma-ute/colores-conductores.json';
 import conductorNeutro from '../../data/norma-ute/conductor-neutro.json';
 import conductorProteccion from '../../data/norma-ute/conductor-proteccion.json';
+import conductos from '../../data/norma-ute/conductos.json';
 import corrientesAdmisibles from '../../data/norma-ute/corrientes-admisibles.json';
 import desequilibrio from '../../data/norma-ute/desequilibrio.json';
 import diferencial from '../../data/norma-ute/diferencial.json';
@@ -32,6 +33,7 @@ export const FUENTES_NORMA_UTE: FuentesNorma = {
   desequilibrio,
   motores,
   bocasPorCircuito,
+  conductos,
 };
 
 export const NORMA_UTE: ResultadoCargaNorma = cargarNorma(FUENTES_NORMA_UTE);

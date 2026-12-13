@@ -9,6 +9,7 @@
 import type { Circuito, Estado, Suministro } from '../model/tipos.ts';
 import {
   condicionSobrecarga,
+  conductoParaConductores,
   corrientesNominales,
   diferencialRequerido,
   factorAgrupamiento,
@@ -123,6 +124,7 @@ export function resultadoBase(c: Circuito): ResultadoCircuito {
     duAcumuladaPct: null,
     seccionPE: null,
     seccionNeutro: null,
+    conductoMinimo: null,
     diferencial: null,
     estado: 'ok',
     avisos: [],
@@ -622,6 +624,35 @@ export function calcularCircuito(e: EntradaCircuito, n: NormaUte): ResultadoCirc
       if (ne.tipo === 'valor') {
         r.seccionNeutro = aplicarRegla(ne.valor, s, secciones.tipo === 'valor' ? secciones.valor : null);
         reg.paso({ regla: 'N', valor: r.seccionNeutro, unidad: 'mm²', fuente: ne.fuente, detalle: `${ne.nota ?? ''}: ${describirRegla(ne.valor)}` });
+      }
+    }
+
+    // 10 b. Conducto (RBT cap. IV, Tablas I a V): tienen que entrar las fases,
+    // el neutro si lleva y el de protección (toda canalización lo lleva, cap. IX 2 d).
+    if (c.conducto.tipo !== null) {
+      const cantidad = c.fases.length + (r.seccionNeutro !== null ? 1 : 0) + (c.tipo === 'linea_general' ? 0 : 1);
+      const sMax = Math.max(s, r.seccionNeutro ?? 0, r.seccionPE ?? 0);
+      const co = conductoParaConductores(n, c.conducto.tipo, sMax, cantidad, c.conducto.diametroMm);
+      reg.registrar(co);
+      if (co.tipo === 'valor') {
+        const { tabla, minimo, elegido } = co.valor;
+        r.conductoMinimo = minimo;
+        reg.paso({
+          regla: 'Conducto mínimo',
+          valor: minimo ? minimo.texto : 'ninguno de la tabla',
+          fuente: co.fuente,
+          detalle: `${cantidad} conductores de ${fmt(sMax)} mm² (${tabla})${co.nota ? `; ${co.nota}` : ''}`,
+        });
+        if (!minimo) {
+          reg.registrar(noCumple('conducto_chico', `Ningún conducto de la ${tabla} alcanza para ${cantidad} conductores de ${fmt(sMax)} mm².`));
+        } else if (elegido && elegido.caben < cantidad) {
+          reg.registrar(
+            noCumple(
+              'conducto_chico',
+              `En un conducto de ${elegido.texto} entran ${elegido.caben} conductores de ${fmt(sMax)} mm² y el circuito lleva ${cantidad}: hace falta uno de ${minimo.texto} como mínimo (RBT cap. IV).`,
+            ),
+          );
+        }
       }
     }
   }

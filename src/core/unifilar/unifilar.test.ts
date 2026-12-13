@@ -5,6 +5,9 @@ import { calcularProyecto } from '../calc/proyecto.ts';
 import type { Conductor, Dispositivo, Estado, Funcion, Proyecto } from '../model/tipos.ts';
 import { moverEnOrden, restablecerOrden } from '../tablero/circuitos.ts';
 import { cambiarParam, type ResultadoOperacion } from '../tablero/operaciones.ts';
+import { convertirDxf, decodificarDxf, leerDxf } from '../planta/dxf.ts';
+import { codificarDxf } from '../planta/dxfSalida.ts';
+import { SEPARACION_HOJAS_MM, unifilarADxf } from './dxf.ts';
 import { estructuraDistribucion, estructuraTablero, ordenCircuitos, referenciasAparatos } from './estructura.ts';
 import { generarUnifilar, textoConductor } from './hojas.ts';
 
@@ -231,3 +234,43 @@ describe('hojas SVG', () => {
     expect(textoConductor(['L1'], undefined)).toBe('—');
   });
 });
+
+describe('unifilar en DXF', () => {
+  const p = proyectoPrueba();
+  const res = calcularProyecto(p, norma);
+  const hojas = generarUnifilar(p, res, { formato: 'A3', letrasEstado: false });
+  const dxf = unifilarADxf(hojas);
+  const conv = convertirDxf(leerDxf(decodificarDxf(codificarDxf(dxf))));
+
+  it('es un DXF R12 en mm que el importador vuelve a leer', () => {
+    expect(dxf.startsWith('0\r\nSECTION\r\n2\r\nHEADER\r\n9\r\n$ACADVER\r\n1\r\nAC1009\r\n')).toBe(true);
+    expect(dxf.endsWith('0\r\nENDSEC\r\n0\r\nEOF\r\n')).toBe(true);
+    expect(conv.unidadDeclarada).toBe('mm');
+    expect(conv.entidades.length).toBeGreaterThan(100);
+  });
+
+  it('las hojas van una al lado de la otra, a escala 1:1, con la Y hacia arriba', () => {
+    expect(hojas.length).toBe(3);
+    const xs = conv.entidades.flatMap((e) => (e.tipo === 'linea' ? [e.a[0], e.b[0]] : e.tipo === 'polilinea' ? e.puntos.map((q) => q[0]) : []));
+    const ys = conv.entidades.flatMap((e) => (e.tipo === 'linea' ? [e.a[1], e.b[1]] : e.tipo === 'polilinea' ? e.puntos.map((q) => q[1]) : []));
+    // El marco de cada hoja A3 (10 mm de margen): la última empieza después de dos hojas y dos separaciones.
+    expect(Math.min(...xs)).toBeCloseTo(10, 6);
+    expect(Math.max(...xs)).toBeCloseTo(3 * 420 + 2 * SEPARACION_HOJAS_MM - 10, 6);
+    expect(Math.min(...ys)).toBeCloseTo(10, 6);
+    expect(Math.max(...ys)).toBeCloseTo(297 - 10, 6);
+  });
+
+  it('textos con su contenido (con &, tildes y alineación) y capas por trazo', () => {
+    const textos = conv.entidades.filter((e) => e.tipo === 'texto').map((e) => e.texto);
+    expect(textos).toEqual(expect.arrayContaining(['Unifilar TG', 'C1 Luces']));
+    expect(textos.some((t) => t.includes('Tomas & enchufes'))).toBe(true);
+    const capas = conv.capas.map((c) => c.nombre);
+    expect(capas).toEqual(expect.arrayContaining(['UNIF-LINEAS', 'UNIF-TEXTOS', 'UNIF-EXISTENTE', 'UNIF-ENVOLVENTE']));
+    // Q2 y su circuito son existentes: van en su capa, gris y discontinua.
+    expect(conv.entidades.some((e) => e.capaNombre === 'UNIF-EXISTENTE' && e.tipo === 'linea')).toBe(true);
+    expect(dxf).toMatch(/2\r\nUNIF-EXISTENTE\r\n70\r\n0\r\n62\r\n\d+\r\n6\r\nTC_GUION\d+\r\n/);
+    // El fondo blanco de la hoja no se dibuja: no hay un rectángulo del tamaño de la hoja.
+    expect(conv.entidades.some((e) => e.tipo === 'polilinea' && e.puntos.some((q) => Math.abs(q[0]) < 1e-9 && Math.abs(q[1]) < 1e-9))).toBe(false);
+  });
+});
+

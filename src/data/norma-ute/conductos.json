@@ -1,0 +1,274 @@
+{
+  "fuente": "RBT UTE, Cap. IV num. 1.1, Tablas I a V (cantidad de conductores unipolares UNIT-IEC 227 por conducto, en tramos rectos)",
+  "edicion": "RBT N.5 / C IV (junio 2001)",
+  "pendiente_verificar": true,
+  "_nota": "Cantidad máxima de conductores unipolares (UNIT-IEC 227, clase 2, con su aislación) que entran en un conducto, según la sección y el diámetro nominal, para tramos rectos (num. 1.1, Tablas I a V). Por tipo de conducto: aislantes livianos (Tabla I), medianos (II) y pesados (III), UNIT-IEC 614, en mm; metálicos livianos (IV) y pesados (V), UNIT 146-63, en pulgadas. Para guardar el diámetro de los metálicos en mm se usan las equivalencias del propio RBT: 1/2\" = 13 mm (cap. VII 4.2 e), 5/8\" = 16, 3/4\" = 20, 1\" = 25, 1 1/4\" = 32, 1 1/2\" = 40 y 2\" = 50 mm (Tabla VII). Cada fila es una sección en mm² y trae un valor por diámetro, en el orden de 'diametros'; 0 = no entra ninguno. La app cuenta los conductores del circuito (las fases, el neutro si lleva y el de protección, que toda canalización lleva: cap. IX 2 d) con la sección más gruesa del circuito; si la sección no está en la tabla, usa la fila siguiente (más gruesa). No se aplican todavía: la reducción por curvas entre registros (Tabla VIII), el aumento del 25 % cada 5 m pasados los 10 m entre cajas (num. 2), la regla general del 40 % de la sección interior (para lo que no está en las tablas) ni la coexistencia de circuitos en un mismo conducto (Tabla VI: 25 mm, 2 circuitos; 32 mm, 3; 40 mm, 4; 50 mm, 5), porque la app no sabe qué otros circuitos van por el mismo caño. null = dato todavía no cargado.",
+  "porTipo": {
+    "aislante_liviano": {
+      "tabla": "Tabla I: conductos aislantes livianos (UNIT-IEC 614)",
+      "diametros": [
+        {
+          "mm": 16,
+          "texto": "16 mm"
+        },
+        {
+          "mm": 20,
+          "texto": "20 mm"
+        },
+        {
+          "mm": 25,
+          "texto": "25 mm"
+        },
+        {
+          "mm": 32,
+          "texto": "32 mm"
+        },
+        {
+          "mm": 40,
+          "texto": "40 mm"
+        },
+        {
+          "mm": 50,
+          "texto": "50 mm"
+        },
+        {
+          "mm": 63,
+          "texto": "63 mm"
+        }
+      ],
+      "conductores": {
+        "1": [8, 13, 21, 36, 56, 90, 144],
+        "1.5": [6, 10, 16, 28, 44, 70, 112],
+        "2": [5, 8, 13, 22, 35, 56, 90],
+        "2.5": [4, 6, 11, 18, 29, 46, 73],
+        "4": [3, 5, 8, 14, 22, 35, 56],
+        "6": [2, 4, 6, 11, 17, 27, 44],
+        "10": [1, 2, 4, 7, 11, 17, 28],
+        "16": [1, 1, 3, 5, 8, 12, 20],
+        "25": [0, 1, 2, 3, 5, 8, 13],
+        "35": [0, 1, 1, 2, 4, 6, 10],
+        "50": [0, 0, 1, 1, 3, 4, 7],
+        "70": [0, 0, 0, 1, 2, 3, 5],
+        "95": [0, 0, 0, 1, 1, 2, 4],
+        "120": [0, 0, 0, 0, 1, 2, 3],
+        "150": [0, 0, 0, 0, 1, 1, 2],
+        "185": [0, 0, 0, 0, 0, 1, 2],
+        "240": [0, 0, 0, 0, 0, 1, 1],
+        "300": [0, 0, 0, 0, 0, 0, 1],
+        "400": [0, 0, 0, 0, 0, 0, 1]
+      }
+    },
+    "aislante_mediano": {
+      "tabla": "Tabla II: conductos aislantes medianos (UNIT-IEC 614)",
+      "diametros": [
+        {
+          "mm": 16,
+          "texto": "16 mm"
+        },
+        {
+          "mm": 20,
+          "texto": "20 mm"
+        },
+        {
+          "mm": 25,
+          "texto": "25 mm"
+        },
+        {
+          "mm": 32,
+          "texto": "32 mm"
+        },
+        {
+          "mm": 40,
+          "texto": "40 mm"
+        },
+        {
+          "mm": 50,
+          "texto": "50 mm"
+        },
+        {
+          "mm": 63,
+          "texto": "63 mm"
+        }
+      ],
+      "conductores": {
+        "1": [7, 12, 20, 34, 55, 87, 144],
+        "1.5": [5, 9, 15, 26, 43, 67, 112],
+        "2": [4, 7, 12, 21, 34, 54, 90],
+        "2.5": [3, 6, 10, 17, 28, 44, 73],
+        "4": [2, 4, 7, 13, 21, 34, 56],
+        "6": [2, 3, 6, 10, 17, 26, 44],
+        "10": [1, 2, 3, 6, 10, 16, 28],
+        "16": [1, 1, 2, 4, 7, 12, 20],
+        "25": [0, 1, 1, 3, 5, 8, 13],
+        "35": [0, 0, 1, 2, 4, 6, 10],
+        "50": [0, 0, 1, 1, 2, 4, 7],
+        "70": [0, 0, 0, 1, 2, 3, 5],
+        "95": [0, 0, 0, 1, 1, 2, 4],
+        "120": [0, 0, 0, 0, 1, 2, 3],
+        "150": [0, 0, 0, 0, 1, 1, 2],
+        "185": [0, 0, 0, 0, 0, 1, 2],
+        "240": [0, 0, 0, 0, 0, 1, 1],
+        "300": [0, 0, 0, 0, 0, 0, 1],
+        "400": [0, 0, 0, 0, 0, 0, 1]
+      }
+    },
+    "aislante_pesado": {
+      "tabla": "Tabla III: conductos aislantes pesados (UNIT-IEC 614)",
+      "diametros": [
+        {
+          "mm": 16,
+          "texto": "16 mm"
+        },
+        {
+          "mm": 20,
+          "texto": "20 mm"
+        },
+        {
+          "mm": 25,
+          "texto": "25 mm"
+        },
+        {
+          "mm": 32,
+          "texto": "32 mm"
+        },
+        {
+          "mm": 40,
+          "texto": "40 mm"
+        },
+        {
+          "mm": 50,
+          "texto": "50 mm"
+        }
+      ],
+      "conductores": {
+        "1": [6, 10, 17, 30, 51, 82],
+        "1.5": [4, 7, 13, 23, 40, 63],
+        "2": [3, 6, 11, 18, 32, 51],
+        "2.5": [3, 5, 9, 15, 26, 41],
+        "4": [2, 3, 6, 11, 20, 32],
+        "6": [1, 3, 5, 9, 15, 25],
+        "10": [1, 1, 3, 5, 10, 15],
+        "16": [0, 1, 2, 4, 7, 11],
+        "25": [0, 0, 1, 2, 4, 7],
+        "35": [0, 0, 1, 2, 3, 6],
+        "50": [0, 0, 0, 1, 2, 4],
+        "70": [0, 0, 0, 1, 2, 3],
+        "95": [0, 0, 0, 0, 1, 2],
+        "120": [0, 0, 0, 0, 1, 2],
+        "150": [0, 0, 0, 0, 1, 1],
+        "185": [0, 0, 0, 0, 0, 1],
+        "240": [0, 0, 0, 0, 0, 1],
+        "300": [0, 0, 0, 0, 0, 0],
+        "400": [0, 0, 0, 0, 0, 0]
+      }
+    },
+    "metalico_liviano": {
+      "tabla": "Tabla IV: conductos metálicos livianos (UNIT 146-63)",
+      "diametros": [
+        {
+          "mm": 13,
+          "texto": "1/2\""
+        },
+        {
+          "mm": 16,
+          "texto": "5/8\""
+        },
+        {
+          "mm": 20,
+          "texto": "3/4\""
+        },
+        {
+          "mm": 25,
+          "texto": "1\""
+        },
+        {
+          "mm": 32,
+          "texto": "1 1/4\""
+        },
+        {
+          "mm": 40,
+          "texto": "1 1/2\""
+        },
+        {
+          "mm": 50,
+          "texto": "2\""
+        }
+      ],
+      "conductores": {
+        "1": [4, 7, 12, 23, 36, 54, 99],
+        "1.5": [3, 6, 9, 17, 28, 42, 77],
+        "2": [2, 4, 7, 14, 22, 34, 62],
+        "2.5": [2, 3, 6, 11, 18, 27, 50],
+        "4": [1, 3, 4, 9, 14, 21, 39],
+        "6": [1, 2, 3, 7, 11, 16, 30],
+        "10": [0, 1, 2, 4, 7, 10, 19],
+        "16": [0, 1, 1, 3, 5, 7, 14],
+        "25": [0, 0, 1, 2, 3, 5, 9],
+        "35": [0, 0, 0, 1, 2, 4, 7],
+        "50": [0, 0, 0, 1, 1, 2, 5],
+        "70": [0, 0, 0, 0, 1, 2, 3],
+        "95": [0, 0, 0, 0, 1, 1, 3],
+        "120": [0, 0, 0, 0, 0, 1, 2],
+        "150": [0, 0, 0, 0, 0, 1, 2],
+        "185": [0, 0, 0, 0, 0, 0, 1],
+        "240": [0, 0, 0, 0, 0, 0, 1],
+        "300": [0, 0, 0, 0, 0, 0, 1],
+        "400": [0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "metalico_pesado": {
+      "tabla": "Tabla V: conductos metálicos pesados (UNIT 146-63)",
+      "diametros": [
+        {
+          "mm": 13,
+          "texto": "1/2\""
+        },
+        {
+          "mm": 16,
+          "texto": "5/8\""
+        },
+        {
+          "mm": 20,
+          "texto": "3/4\""
+        },
+        {
+          "mm": 25,
+          "texto": "1\""
+        },
+        {
+          "mm": 32,
+          "texto": "1 1/4\""
+        },
+        {
+          "mm": 40,
+          "texto": "1 1/2\""
+        },
+        {
+          "mm": 50,
+          "texto": "2\""
+        }
+      ],
+      "conductores": {
+        "1": [4, 6, 10, 20, 34, 51, 94],
+        "1.5": [3, 5, 8, 16, 27, 39, 73],
+        "2": [2, 4, 6, 12, 21, 31, 58],
+        "2.5": [2, 3, 5, 10, 17, 26, 47],
+        "4": [1, 2, 4, 8, 13, 19, 36],
+        "6": [1, 2, 3, 6, 10, 15, 29],
+        "10": [0, 1, 2, 4, 6, 9, 18],
+        "16": [0, 0, 1, 2, 4, 7, 13],
+        "25": [0, 0, 0, 1, 3, 4, 8],
+        "35": [0, 0, 0, 1, 2, 3, 6],
+        "50": [0, 0, 0, 1, 1, 2, 5],
+        "70": [0, 0, 0, 0, 1, 2, 3],
+        "95": [0, 0, 0, 0, 1, 1, 2],
+        "120": [0, 0, 0, 0, 0, 1, 2],
+        "150": [0, 0, 0, 0, 0, 1, 1],
+        "185": [0, 0, 0, 0, 0, 0, 1],
+        "240": [0, 0, 0, 0, 0, 0, 1],
+        "300": [0, 0, 0, 0, 0, 0, 0],
+        "400": [0, 0, 0, 0, 0, 0, 0]
+      }
+    }
+  }
+}

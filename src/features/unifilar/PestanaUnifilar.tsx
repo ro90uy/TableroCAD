@@ -17,7 +17,7 @@ import { mostrarMensaje } from '../../store/ui.ts';
 import { editarMeta } from '../circuitos/acciones.ts';
 import { useCalculo } from '../circuitos/calculo.ts';
 import { CampoDestino } from '../circuitos/CamposInstalacion.tsx';
-import { exportarPdf, exportarSvg, nombreBase } from './exportar.ts';
+import { exportarDxf, exportarPdf, exportarSvg, nombreBase } from './exportar.ts';
 
 const NOTA_NORMA =
   NORMA_UTE.diagnostico.archivosPendientesVerificar.length > 0 ? 'tablas del RBT cargadas a verificar' : undefined;
@@ -40,13 +40,18 @@ export function PestanaUnifilar() {
   const hoja = hojas.find((h) => h.id === idHoja) ?? hojas.find((h) => h.id.startsWith('tablero:')) ?? hojas[0];
   const m = p.meta;
 
-  const exportar = async (que: 'svg' | 'pdf') => {
+  const exportar = async (que: 'svg' | 'pdf' | 'dxf') => {
     if (!hoja) return;
     setExportando(true);
     try {
+      const todas = `${hojas.length} hoja${hojas.length === 1 ? '' : 's'}`;
       const listo =
-        que === 'svg' ? await exportarSvg(hoja, nombreBase(m.nombre, hoja.titulo)) : await exportarPdf(hojas, formato, nombreBase(m.nombre, 'Unifilar'));
-      if (listo) mostrarMensaje(que === 'svg' ? 'Hoja exportada en SVG.' : `PDF exportado (${hojas.length} hoja${hojas.length === 1 ? '' : 's'}).`);
+        que === 'svg'
+          ? await exportarSvg(hoja, nombreBase(m.nombre, hoja.titulo))
+          : que === 'pdf'
+            ? await exportarPdf(hojas, formato, nombreBase(m.nombre, 'Unifilar'))
+            : await exportarDxf(hojas, nombreBase(m.nombre, 'Unifilar'));
+      if (listo) mostrarMensaje(que === 'svg' ? 'Hoja exportada en SVG.' : que === 'pdf' ? `PDF exportado (${todas}).` : `DXF exportado (${hojas.length === 1 ? '1 hoja' : `${todas}, una al lado de la otra`}).`);
     } catch (error) {
       await mostrarError('No se pudo exportar el unifilar', error);
     } finally {
@@ -106,6 +111,15 @@ export function PestanaUnifilar() {
             </button>
             <button type="button" className="boton primario" disabled={exportando || hojas.length === 0} onClick={() => void exportar('pdf')}>
               PDF ({hojas.length} hoja{hojas.length === 1 ? '' : 's'})
+            </button>
+            <button
+              type="button"
+              className="boton"
+              disabled={exportando || hojas.length === 0}
+              title="Para AutoCAD y otros programas de CAD: todas las hojas en milímetros, a escala 1:1, una al lado de la otra"
+              onClick={() => void exportar('dxf')}
+            >
+              DXF ({hojas.length} hoja{hojas.length === 1 ? '' : 's'})
             </button>
           </div>
           {exportando && <p className="panel-ayuda">Exportando…</p>}

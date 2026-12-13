@@ -88,7 +88,8 @@ export function nombreCapaDxf(nombre: string): string {
   return (limpio || 'CAPA').slice(0, 31);
 }
 
-class Escritor {
+/** Arma el texto de un DXF de a pares código / valor (también lo usa el unifilar). */
+export class Escritor {
   private lineas: string[] = [];
   par(codigo: number, valor: string | number): void {
     this.lineas.push(String(codigo), typeof valor === 'number' ? num(valor) : valor);
@@ -138,7 +139,7 @@ function escribirPrimitivas(w: Escritor, prims: readonly Primitiva[], capa: stri
   }
 }
 
-function polilinea(w: Escritor, puntos: readonly Punto2[], cerrada: boolean, capa: string): void {
+export function polilinea(w: Escritor, puntos: readonly Punto2[], cerrada: boolean, capa: string): void {
   w.par(0, 'POLYLINE');
   w.par(8, capa);
   w.par(66, 1);
@@ -153,7 +154,7 @@ function polilinea(w: Escritor, puntos: readonly Punto2[], cerrada: boolean, cap
   w.par(8, capa);
 }
 
-function linea(w: Escritor, a: Punto2, b: Punto2, capa: string): void {
+export function linea(w: Escritor, a: Punto2, b: Punto2, capa: string): void {
   w.par(0, 'LINE');
   w.par(8, capa);
   w.punto(10, a);
@@ -201,6 +202,10 @@ function entidadDibujo(w: Escritor, e: EntidadPlanta, capa: string): void {
       texto(w, g.texto.pos, g.texto.texto, g.texto.altura, g.texto.rotacion, true, capa);
       break;
     }
+    case 'sombreado':
+      // R12 no tiene HATCH: van sus contornos, en la misma capa.
+      for (const c of e.contornos) polilinea(w, c, true, capa);
+      break;
   }
 }
 

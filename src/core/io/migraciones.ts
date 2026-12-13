@@ -205,6 +205,25 @@ export function migrarV10aV11(datos: Record<string, unknown>): Record<string, un
   return datos;
 }
 
+/**
+ * v11 → v12: aparece la entidad de la planta `sombreado` (los HATCH del DXF),
+ * que los archivos v11 no tienen, y `conducto.tipo` en cada circuito: se
+ * agrega en null (sin elegir), porque el material era texto libre. Congelada.
+ */
+export function migrarV11aV12(datos: Record<string, unknown>): Record<string, unknown> {
+  const circuitos = datos['circuitos'];
+  if (!Array.isArray(circuitos)) return datos;
+  return {
+    ...datos,
+    circuitos: circuitos.map((c) => {
+      if (typeof c !== 'object' || c === null) return c;
+      const co = (c as Record<string, unknown>)['conducto'];
+      if (typeof co !== 'object' || co === null) return c;
+      return { ...c, conducto: { ...co, tipo: (co as Record<string, unknown>)['tipo'] ?? null } };
+    }),
+  };
+}
+
 /** MIGRACIONES[n] lleva un archivo de la versión n a la n + 1. */
 export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   1: migrarV1aV2,
@@ -217,6 +236,7 @@ export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   8: migrarV8aV9,
   9: migrarV9aV10,
   10: migrarV10aV11,
+  11: migrarV11aV12,
 };
 
 /**

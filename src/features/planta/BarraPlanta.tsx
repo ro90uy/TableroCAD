@@ -9,6 +9,7 @@ const HERRAMIENTAS: { id: HerramientaPlanta; texto: string; ayuda: string }[] = 
   { id: 'linea', texto: 'Línea', ayuda: 'Líneas encadenadas' },
   { id: 'polilinea', texto: 'Polilínea', ayuda: 'Una polilínea; Enter o clic derecho termina' },
   { id: 'rectangulo', texto: 'Rectángulo', ayuda: 'Dos esquinas opuestas' },
+  { id: 'arco', texto: 'Arco', ayuda: 'Tres puntos: el inicio, un punto por donde pasa y el final' },
   { id: 'muro', texto: 'Muro', ayuda: 'Muros por su eje, con el espesor indicado' },
   { id: 'texto', texto: 'Texto', ayuda: 'Clic donde va y escribirlo' },
   { id: 'cota', texto: 'Cota', ayuda: 'Dos puntos y dónde va la línea de cota' },

@@ -33,6 +33,8 @@ function geometriaValida(e: EntidadPlantaNueva): boolean {
       return ok2(e.a) && ok2(e.b) && e.espesor > 0 && (e.a[0] !== e.b[0] || e.a[1] !== e.b[1]);
     case 'cota':
       return ok2(e.a) && ok2(e.b) && e.altura > 0 && Number.isFinite(e.desplazamiento) && (e.a[0] !== e.b[0] || e.a[1] !== e.b[1]);
+    case 'sombreado':
+      return e.contornos.length > 0 && e.contornos.every((c) => c.length >= 3 && c.every(ok2));
   }
 }
 

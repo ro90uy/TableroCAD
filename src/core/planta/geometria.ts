@@ -48,6 +48,57 @@ export function puntosArco(c: Punto2, r: number, inicio: number, fin: number, pa
   });
 }
 
+/**
+ * Arco que pasa por tres puntos: empieza en `a`, pasa por `m` y termina en
+ * `b` (como la herramienta de arco de los programas de CAD). Se guarda
+ * antihorario: si los puntos van en sentido horario, inicio y fin se
+ * intercambian. null si los puntos están alineados o repetidos.
+ */
+export function arcoPorTresPuntos(a: Punto2, m: Punto2, b: Punto2): { centro: Punto2; radio: number; inicio: number; fin: number } | null {
+  const [ax, ay] = a;
+  const [mx, my] = m;
+  const [bx, by] = b;
+  const d = 2 * (ax * (my - by) + mx * (by - ay) + bx * (ay - my));
+  const escala = Math.max(distancia(a, m), distancia(m, b), distancia(a, b));
+  if (!(escala > 1e-9) || Math.abs(d) <= 1e-9 * escala * escala) return null;
+  const a2 = ax * ax + ay * ay;
+  const m2 = mx * mx + my * my;
+  const b2 = bx * bx + by * by;
+  const centro: Punto2 = [(a2 * (my - by) + m2 * (by - ay) + b2 * (ay - my)) / d, (a2 * (bx - mx) + m2 * (ax - bx) + b2 * (mx - ax)) / d];
+  const radio = distancia(centro, a);
+  const ang = (q: Punto2) => Math.atan2(q[1] - centro[1], q[0] - centro[0]);
+  // d > 0: a → m → b va antihorario.
+  return d > 0 ? { centro, radio, inicio: ang(a), fin: ang(b) } : { centro, radio, inicio: ang(b), fin: ang(a) };
+}
+
+/** Si un punto está dentro de un polígono (regla par-impar). */
+export function dentroDePoligono(p: Punto2, poligono: readonly Punto2[]): boolean {
+  let dentro = false;
+  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
+    const [xi, yi] = poligono[i] as Punto2;
+    const [xj, yj] = poligono[j] as Punto2;
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+
+/**
+ * Rellenos de un sombreado con la regla par-impar: cada contorno que está
+ * dentro de una cantidad par de otros (0, 2…) es un exterior, y sus huecos son
+ * los de la profundidad siguiente que quedan dentro de él.
+ */
+export function anidarContornos(contornos: readonly Punto2[][]): { exterior: Punto2[]; huecos: Punto2[][] }[] {
+  const dentro = (a: readonly Punto2[], b: readonly Punto2[]) => a[0] !== undefined && dentroDePoligono(a[0], b);
+  const prof = contornos.map((c, i) => contornos.filter((o, j) => j !== i && dentro(c, o)).length);
+  const out: { exterior: Punto2[]; huecos: Punto2[][] }[] = [];
+  contornos.forEach((c, i) => {
+    const d = prof[i] as number;
+    if (d % 2 !== 0) return;
+    out.push({ exterior: c, huecos: contornos.filter((h, j) => prof[j] === d + 1 && dentro(h, c)) });
+  });
+  return out;
+}
+
 /** Esquinas del muro: a izquierda, b izquierda, b derecha, a derecha. */
 export function esquinasMuro(a: Punto2, b: Punto2, espesor: number): [Punto2, Punto2, Punto2, Punto2] {
   const l = distancia(a, b) || 1;
@@ -144,6 +195,9 @@ export function segmentosDe(e: EntidadPlanta): number[] {
       return geometriaCota(e).segmentos;
     case 'texto':
       return [];
+    case 'sombreado':
+      // Su contorno: para elegirlo y resaltarlo (en la vista normal se dibuja el relleno).
+      return e.contornos.flatMap((c) => desdePuntos(c, true));
   }
 }
 
@@ -216,6 +270,9 @@ export function puntosNotables(e: EntidadPlanta): PuntosNotables {
       return { extremos: [e.a, e.b], medios: [], centros: [] };
     case 'texto':
       return { extremos: [e.pos], medios: [], centros: [] };
+    case 'sombreado':
+      // Sin snaps propios: su contorno suele repetir las líneas del dibujo.
+      return { extremos: [], medios: [], centros: [] };
   }
 }
 
@@ -236,6 +293,8 @@ export function escalarEntidad<E extends EntidadPlanta>(e: E, f: number, base: P
       return { ...e, a: p(e.a), b: p(e.b), espesor: e.espesor * f };
     case 'cota':
       return { ...e, a: p(e.a), b: p(e.b), desplazamiento: e.desplazamiento * f, altura: e.altura * f };
+    case 'sombreado':
+      return { ...e, contornos: e.contornos.map((c) => c.map(p)) };
   }
   return e;
 }
@@ -254,6 +313,8 @@ export function trasladarEntidad<E extends EntidadPlanta>(e: E, dx: number, dy: 
       return { ...e, centro: p(e.centro) };
     case 'texto':
       return { ...e, pos: p(e.pos) };
+    case 'sombreado':
+      return { ...e, contornos: e.contornos.map((c) => c.map(p)) };
   }
   return e;
 }

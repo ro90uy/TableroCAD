@@ -529,8 +529,14 @@ body.arrastrando * {
 
 .panel-botones {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+}
+
+/* Botones de exportar: no se parten en renglones; si no entran, pasan abajo. */
+.panel-botones > .boton {
+  white-space: nowrap;
 }
 
 .aviso {

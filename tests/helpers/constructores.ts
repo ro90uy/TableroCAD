@@ -67,7 +67,7 @@ export function circuito(parcial: Partial<Circuito> & { id: Id; tableroId: Id })
     tipoReceptor: null,
     comando: null,
     elementoArranque: '',
-    conducto: { material: '', emplazamiento: '', diametroMm: null },
+    conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
     ...parcial,
   };
 }

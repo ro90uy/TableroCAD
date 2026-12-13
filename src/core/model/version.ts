@@ -25,10 +25,13 @@
  *   (`tableroId`); `planta.tamanoSimbolosM`.
  * - 11 (orden de circuitos a mano): `Tablero.ordenManual`, opcional. No
  *   cambia datos existentes.
+ * - 12 (sombreados del DXF y conductos): entidad de la planta `sombreado`
+ *   (contornos y si es sólido); `conducto.tipo` en cada circuito (la tabla
+ *   del cap. IV que le corresponde), null en los archivos anteriores.
  *
  * Al cambiar la forma de `Proyecto`:
  * 1. Subir este número.
  * 2. Agregar en src/core/io/migraciones.ts la migración desde la versión anterior.
  * 3. Agregar un test con un archivo de la versión anterior (tests/fixtures/proyectos).
  */
-export const VERSION_ESQUEMA = 11;
+export const VERSION_ESQUEMA = 12;

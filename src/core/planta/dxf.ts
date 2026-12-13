@@ -1,9 +1,9 @@
 /**
  * Importación de DXF (docs/01 §4): LINE, LWPOLYLINE, POLYLINE, ARC, CIRCLE,
  * TEXT, MTEXT e INSERT (bloques, también anidados), más ELLIPSE y SPLINE
- * aproximadas con tramos y las cotas del DXF (que son bloques). Respeta las
- * capas y sus colores. Lo demás (sombreados, sólidos, 3D) se cuenta como
- * omitido.
+ * aproximadas con tramos, las cotas del DXF (que son bloques) y los
+ * sombreados (HATCH: dxf-parser no los lee, así que se leen del texto). Respeta
+ * las capas y sus colores. Lo demás (sólidos, 3D) se cuenta como omitido.
  *
  * Primero se convierte todo en las unidades del archivo; después la interfaz
  * elige la escala a metros (detectada de $INSUNITS o estimada por el tamaño)
@@ -11,7 +11,7 @@
  */
 import DxfParser from 'dxf-parser';
 import type { EntidadPlanta, OmitirEn, Punto2, UnidadDxf } from '../model/tipos.ts';
-import { cajaDeTodas, escalarEntidad, puntosArco, trasladarEntidad, type Caja } from './geometria.ts';
+import { barrido, cajaDeTodas, escalarEntidad, puntosArco, trasladarEntidad, type Caja } from './geometria.ts';
 
 export class ErrorDxf extends Error {}
 
@@ -58,8 +58,8 @@ interface Dxf {
   noLeidas?: Record<string, number>;
 }
 
-/** Tipos que dxf-parser no lee: se cuentan en el texto para avisar que no se importan. */
-const NO_LEIDAS = ['HATCH', 'LEADER', 'MLEADER', 'MULTILEADER', 'IMAGE', 'WIPEOUT', 'REGION', '3DSOLID', 'ACAD_TABLE', 'OLE2FRAME', 'MLINE', 'TRACE', 'RAY', 'XLINE'];
+/** Tipos que dxf-parser no lee: se cuentan en el texto para avisar que no se importan (los HATCH se leen aparte). */
+const NO_LEIDAS = ['LEADER', 'MLEADER', 'MULTILEADER', 'IMAGE', 'WIPEOUT', 'REGION', '3DSOLID', 'ACAD_TABLE', 'OLE2FRAME', 'MLINE', 'TRACE', 'RAY', 'XLINE'];
 
 function contarNoLeidas(texto: string): Record<string, number> {
   const out: Record<string, number> = {};
@@ -81,7 +81,193 @@ export function leerDxf(texto: string): Dxf {
   }
   if (!dxf || typeof dxf !== 'object') throw new ErrorDxf('El archivo no es un DXF válido.');
   const d = dxf as Partial<Dxf>;
-  return { header: d.header ?? {}, entities: d.entities ?? [], blocks: d.blocks ?? {}, ...(d.tables ? { tables: d.tables } : {}), noLeidas: contarNoLeidas(texto) };
+  // Los sombreados, leídos del texto, se suman a las entidades y a los bloques.
+  const sombreados = leerSombreados(texto);
+  const blocks = { ...(d.blocks ?? {}) };
+  for (const [nombre, lista] of sombreados.porBloque) {
+    const b = blocks[nombre];
+    if (b) blocks[nombre] = { ...b, entities: [...(b.entities ?? []), ...lista] };
+  }
+  return {
+    header: d.header ?? {},
+    entities: [...(d.entities ?? []), ...sombreados.sueltos],
+    blocks,
+    ...(d.tables ? { tables: d.tables } : {}),
+    noLeidas: contarNoLeidas(texto),
+  };
+}
+
+// ---- Sombreados (HATCH) ----
+
+type Par = [number, string];
+
+/**
+ * Contornos de un HATCH, en sus coordenadas. Cada camino del borde es una
+ * polilínea (con bulge) o una lista de aristas: líneas, arcos, arcos de
+ * elipse y splines (aproximadas por sus puntos de control). Se busca cada
+ * código esperado hacia adelante, así un dato inesperado no desordena el resto.
+ */
+function parsearHatch(ps: readonly Par[]): EntidadDxf {
+  let i = 0;
+  let capa = '0';
+  let papel = false;
+  let solido = false;
+  let espejo = false;
+  let caminos = 0;
+  for (; i < ps.length; i++) {
+    const [c, v] = ps[i] as Par;
+    if (c === 8) capa = v.trim();
+    else if (c === 67) papel = v.trim() === '1';
+    else if (c === 70) solido = v.trim() === '1';
+    else if (c === 230) espejo = Number(v) < 0;
+    else if (c === 91) {
+      caminos = Number(v);
+      i++;
+      break;
+    }
+  }
+  /** Avanza hasta el código pedido y devuelve su valor (NaN si no está). */
+  const sig = (codigo: number): number => {
+    for (; i < ps.length; i++) {
+      const [c, v] = ps[i] as Par;
+      if (c === codigo) {
+        i++;
+        return Number(v);
+      }
+    }
+    return NaN;
+  };
+  const contornos: Punto2[][] = [];
+  for (let k = 0; k < caminos && i < ps.length; k++) {
+    const flags = sig(92);
+    const pts: Punto2[] = [];
+    const agregar = (lista: Punto2[]) => {
+      for (const q of lista) {
+        const ult = pts[pts.length - 1];
+        if (!ult || Math.hypot(q[0] - ult[0], q[1] - ult[1]) > 1e-9) pts.push(q);
+      }
+    };
+    if (flags & 2) {
+      const conBulge = sig(72) === 1;
+      sig(73);
+      const n = sig(93);
+      const vs: { x: number; y: number; bulge?: number }[] = [];
+      for (let j = 0; j < n; j++) {
+        const x = sig(10);
+        const y = sig(20);
+        const bulge = conBulge ? sig(42) : 0;
+        vs.push({ x, y, bulge });
+      }
+      agregar(puntosConBulge(vs, true));
+    } else {
+      const aristas = sig(93);
+      for (let j = 0; j < aristas; j++) {
+        const tipo = sig(72);
+        if (tipo === 1) {
+          agregar([
+            [sig(10), sig(20)],
+            [sig(11), sig(21)],
+          ]);
+        } else if (tipo === 2 || tipo === 3) {
+          const cx = sig(10);
+          const cy = sig(20);
+          let ex = 1;
+          let ey = 0;
+          let ratio = 1;
+          let r = 1;
+          if (tipo === 2) r = sig(40);
+          else {
+            ex = sig(11);
+            ey = sig(21);
+            ratio = sig(40);
+          }
+          const a0 = (sig(50) * Math.PI) / 180;
+          const a1 = (sig(51) * Math.PI) / 180;
+          const antihorario = sig(73) !== 0;
+          // Punto del arco (de circunferencia o de elipse) en el parámetro t.
+          const en = (t: number): Punto2 =>
+            tipo === 2
+              ? [cx + r * Math.cos(t), cy + r * Math.sin(t)]
+              : [cx + ex * Math.cos(t) - ey * ratio * Math.sin(t), cy + ey * Math.cos(t) + ex * ratio * Math.sin(t)];
+          const tramo = (desde: number, barridoConSigno: number): Punto2[] => {
+            const n = Math.max(2, Math.ceil(Math.abs(barridoConSigno) / (Math.PI / 36)));
+            return Array.from({ length: n + 1 }, (_, q) => en(desde + (barridoConSigno * q) / n));
+          };
+          const antih = tramo(a0, barrido(a0, a1));
+          // Horario: AutoCAD guarda los ángulos reflejados (−ángulo) y recorre en sentido horario.
+          const hor = tramo(-a0, -barrido(-a1, -a0));
+          const ult = pts[pts.length - 1];
+          const lejos = (l: Punto2[]) => (ult ? Math.hypot((l[0] as Punto2)[0] - ult[0], (l[0] as Punto2)[1] - ult[1]) : 0);
+          const dA = lejos(antih);
+          const dH = lejos(hor);
+          // Manda el sentido declarado, salvo que la continuidad con la arista anterior diga claramente lo contrario.
+          const iguales = Math.abs(dA - dH) <= 1e-6 * (1 + Math.abs(r) + Math.hypot(ex, ey));
+          agregar(iguales ? (antihorario ? antih : hor) : dA < dH ? antih : hor);
+        } else if (tipo === 4) {
+          sig(94);
+          const racional = sig(73) === 1;
+          sig(74);
+          const nudos = sig(95);
+          const control = sig(96);
+          for (let q = 0; q < nudos; q++) sig(40);
+          const ctl: Punto2[] = [];
+          for (let q = 0; q < control; q++) {
+            ctl.push([sig(10), sig(20)]);
+            if (racional) sig(42);
+          }
+          agregar(ctl);
+        }
+      }
+    }
+    const validos = pts.filter((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]));
+    if (validos.length >= 3) contornos.push(espejo ? validos.map(([x, y]) => [-x, y] as Punto2) : validos);
+  }
+  return { type: 'HATCH', layer: capa, inPaperSpace: papel, contornos, solido };
+}
+
+/** HATCH del texto del DXF: los del dibujo y los de cada bloque. */
+function leerSombreados(texto: string): { sueltos: EntidadDxf[]; porBloque: Map<string, EntidadDxf[]> } {
+  const sueltos: EntidadDxf[] = [];
+  const porBloque = new Map<string, EntidadDxf[]>();
+  if (!/^[ \t]*HATCH[ \t]*\r?$/m.test(texto)) return { sueltos, porBloque };
+  const lineas = texto.split(/\r?\n/);
+  let seccion = '';
+  let bloque: string | null = null;
+  let esperandoNombreBloque = false;
+  let hatch: Par[] | null = null;
+  const cerrarHatch = () => {
+    if (!hatch) return;
+    const e = parsearHatch(hatch);
+    if (seccion === 'ENTITIES') sueltos.push(e);
+    else if (bloque !== null) porBloque.set(bloque, [...(porBloque.get(bloque) ?? []), e]);
+    hatch = null;
+  };
+  for (let i = 0; i + 1 < lineas.length; i += 2) {
+    const codigo = Number((lineas[i] as string).trim());
+    const valor = lineas[i + 1] as string;
+    if (codigo === 0) {
+      cerrarHatch();
+      const v = valor.trim();
+      if (v === 'HATCH' && (seccion === 'ENTITIES' || (seccion === 'BLOCKS' && bloque !== null))) hatch = [];
+      else if (v === 'BLOCK') {
+        bloque = null;
+        esperandoNombreBloque = true;
+      } else if (v === 'ENDBLK') bloque = null;
+      else if (v === 'ENDSEC') seccion = '';
+      continue;
+    }
+    if (hatch) {
+      hatch.push([codigo, valor]);
+      continue;
+    }
+    if (codigo === 2 && seccion === '') seccion = valor.trim();
+    else if (codigo === 2 && esperandoNombreBloque) {
+      bloque = valor.trim();
+      esperandoNombreBloque = false;
+    }
+  }
+  cerrarHatch();
+  return { sueltos, porBloque };
 }
 
 // ---- Transformaciones 2D: x' = a x + c y + e; y' = b x + d y + f ----
@@ -380,6 +566,12 @@ export function convertirDxf(dxf: Dxf): ConversionDxf {
               recorrer(bloque.entities, componer(m, local), capa, profundidad + 1, enCota);
             }
           }
+          break;
+        }
+        case 'HATCH': {
+          const contornos = ((e['contornos'] as Punto2[][] | undefined) ?? []).map((c) => c.map(([x, y]) => aplicar(m, x, y)));
+          if (contornos.length === 0) omitir('HATCH');
+          else agregar(capa, { tipo: 'sombreado', contornos, solido: Boolean(e['solido']) });
           break;
         }
         case 'ATTDEF':

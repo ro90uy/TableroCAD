@@ -11,6 +11,7 @@ const ESTADOS = ['existente', 'nuevo', 'retirar'];
 const FUNCIONES = ['L1', 'L2', 'L3', 'N', 'PE', 'PEN'];
 const ESQUEMAS_TIERRA = [null, 'TT', 'IT', 'TN-S', 'TN-C', 'TN-C-S'];
 const FASES = ['L1', 'L2', 'L3'];
+const TIPOS_CONDUCTO = ['aislante_liviano', 'aislante_mediano', 'aislante_pesado', 'metalico_liviano', 'metalico_pesado'];
 const TIPOS_CIRCUITO = ['iluminacion', 'tomacorrientes', 'uso_especifico', 'motor', 'alimentador', 'otro', 'linea_general'];
 const DESTINOS = [null, 'vivienda', 'comercio', 'industria', 'otro'];
 const TERMINALES = ['puntera', 'ojal', 'horquilla', 'pin', 'ninguno'];
@@ -210,6 +211,7 @@ function revisarCircuito(r: Revision, valor: unknown, ruta: string): void {
     r.texto(co['material'], `${ruta}.conducto.material`);
     r.texto(co['emplazamiento'], `${ruta}.conducto.emplazamiento`);
     r.numeroONull(co['diametroMm'], `${ruta}.conducto.diametroMm`);
+    if (co['tipo'] !== null) r.opcion(co['tipo'], `${ruta}.conducto.tipo`, TIPOS_CONDUCTO);
   }
 }
 
@@ -259,8 +261,14 @@ function revisarEntidad(r: Revision, valor: unknown, ruta: string): void {
       pos('b');
       ['desplazamiento', 'altura'].forEach(num);
       break;
+    case 'sombreado':
+      r.lista(e['contornos'], `${ruta}.contornos`).forEach((c, i) =>
+        r.lista(c, `${ruta}.contornos[${i}]`).forEach((x, j) => revisarPunto(r, x, `${ruta}.contornos[${i}][${j}]`)),
+      );
+      if (typeof e['solido'] !== 'boolean') r.agregar(`${ruta}.solido`, 'tiene que ser true o false');
+      break;
     default:
-      r.agregar(`${ruta}.tipo`, 'tiene que ser "linea", "polilinea", "arco", "circulo", "texto", "muro" o "cota"');
+      r.agregar(`${ruta}.tipo`, 'tiene que ser "linea", "polilinea", "arco", "circulo", "texto", "muro", "cota" o "sombreado"');
   }
 }
 

@@ -3,7 +3,7 @@
  * En todos lados, `null` significa "dato todavía no cargado": el cálculo
  * devuelve "sin dato" en vez de usar un valor por defecto.
  */
-import type { Aislacion, Destino, TipoCircuito } from '../model/tipos.ts';
+import type { Aislacion, Destino, TipoCircuito, TipoConducto } from '../model/tipos.ts';
 
 export type ValorNorma = number | null;
 /** Un límite que el RBT no fija se carga como "no_aplica". */
@@ -139,6 +139,20 @@ export interface BocasPorCircuito extends Cabecera {
   maximoPorProteccion: { luz: ValorNorma; toma: ValorNorma };
 }
 
+/** Una tabla del cap. IV: cuántos conductores entran según la sección y el diámetro. */
+export interface TablaConducto {
+  tabla: string;
+  /** Diámetros nominales, de menor a mayor: en mm y como los nombra la tabla ("20 mm", "3/4\""). */
+  diametros: { mm: number; texto: string }[];
+  /** Por sección (mm², de menor a mayor): cantidad de conductores por diámetro, en el orden de `diametros`. */
+  conductores: { seccion: number; valores: (number | null)[] }[];
+}
+
+/** Conductores por conducto (RBT cap. IV, Tablas I a V). */
+export interface Conductos extends Cabecera {
+  porTipo: Record<TipoConducto, TablaConducto | null>;
+}
+
 export interface NormaUte {
   corrientesAdmisibles: CorrientesAdmisibles;
   factoresTemperatura: FactoresTemperatura;
@@ -153,6 +167,7 @@ export interface NormaUte {
   desequilibrio: Desequilibrio;
   motores: Motores;
   bocasPorCircuito: BocasPorCircuito;
+  conductos: Conductos;
 }
 
 export const ARCHIVOS_NORMA = {
@@ -169,6 +184,7 @@ export const ARCHIVOS_NORMA = {
   desequilibrio: 'desequilibrio.json',
   motores: 'motores.json',
   bocasPorCircuito: 'bocas-por-circuito.json',
+  conductos: 'conductos.json',
 } as const satisfies Record<keyof NormaUte, string>;
 
 export type ClaveNorma = keyof NormaUte;

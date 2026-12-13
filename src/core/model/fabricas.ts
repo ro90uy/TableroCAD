@@ -132,7 +132,7 @@ export function circuitoVacio(id: Id, nombre: string, tipo: TipoCircuito, tabler
     tipoReceptor: null,
     comando: null,
     elementoArranque: '',
-    conducto: { material: '', emplazamiento: '', diametroMm: null },
+    conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
   };
 }
 

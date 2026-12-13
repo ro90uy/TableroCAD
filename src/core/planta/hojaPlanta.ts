@@ -131,8 +131,15 @@ export function generarHojaPlanta(p: Proyecto, refs: ReadonlyMap<Id, string>, re
   const base: Trazo = { color: '#9a9a9a', ancho: 0.18, guiones: null, tachar: false };
   const visibles = new Set(pl.capas.filter((c) => c.visible).map((c) => c.id));
   const dibujo: string[] = [];
+  // Los sombreados van debajo de todo: un relleno gris (más suave si era una trama).
+  const rellenos: string[] = [];
   for (const e of pl.entidades) {
     if (!visibles.has(e.capaId)) continue;
+    if (e.tipo === 'sombreado') {
+      const d = e.contornos.map((c) => `M${c.map((q) => aHoja(q).map(r2).join(' ')).join('L')}Z`).join('');
+      rellenos.push(`<path d="${d}" fill="${e.solido ? '#d9d9d9' : '#ededed'}" fill-rule="evenodd" stroke="none"/>`);
+      continue;
+    }
     if (e.tipo === 'muro') {
       const pts = esquinasMuro(e.a, e.b, e.espesor).map((q) => aHoja(q).map(r2).join(',')).join(' ');
       dibujo.push(`<polygon points="${pts}" fill="#e4e4e4" stroke="#9a9a9a" stroke-width="0.18"/>`);
@@ -187,7 +194,7 @@ export function generarHojaPlanta(p: Proyecto, refs: ReadonlyMap<Id, string>, re
       dibujo.push(texto(q[0], q[1], rot, { tam: altoRotulo, color: tr.color }));
     }
   }
-  partes.push(`<g>${dibujo.join('')}</g>`);
+  partes.push(`<g>${rellenos.join('')}${dibujo.join('')}</g>`);
 
   // Barra de escala: 1, 2 o 5 m (la que mida entre 20 y 60 mm).
   const metros = [1, 2, 5, 10, 20, 50].find((x) => x * k >= 20) ?? 1;

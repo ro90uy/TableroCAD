@@ -211,12 +211,17 @@ export type TipoCircuito =
 /** Tipo de receptor (RBT cap. XXIV 8.4 a). */
 export type TipoReceptor = 'resistivo' | 'inductivo' | 'capacitivo';
 
+/** Tipo de conducto de las Tablas I a V del RBT, cap. IV (cuántos conductores entran según el diámetro). */
+export type TipoConducto = 'aislante_liviano' | 'aislante_mediano' | 'aislante_pesado' | 'metalico_liviano' | 'metalico_pesado';
+
 /** Conducto del circuito (RBT cap. XXIV 8.4 a): material, emplazamiento y dimensión. Texto vacío = sin cargar. */
 export interface Conducto {
   material: string;
   emplazamiento: string;
-  /** Diámetro en mm. */
+  /** Diámetro en mm (los metálicos, con la equivalencia del RBT: 3/4" = 20 mm). */
   diametroMm: number | null;
+  /** Tabla del cap. IV que le corresponde; null = sin elegir (no se verifica). */
+  tipo: TipoConducto | null;
 }
 
 export interface Circuito {
@@ -290,7 +295,13 @@ export type EntidadPlanta =
   /** Muro: línea de eje con espesor. */
   | (BaseEntidad & { tipo: 'muro'; a: Punto2; b: Punto2; espesor: number })
   /** Cota alineada entre a y b, corrida `desplazamiento` m hacia la izquierda de a→b. */
-  | (BaseEntidad & { tipo: 'cota'; a: Punto2; b: Punto2; desplazamiento: number; altura: number });
+  | (BaseEntidad & { tipo: 'cota'; a: Punto2; b: Punto2; desplazamiento: number; altura: number })
+  /**
+   * Sombreado (HATCH del DXF): contornos cerrados que se rellenan con la regla
+   * par-impar (un contorno dentro de otro es un hueco). `solido`: relleno
+   * pleno; si no, era una trama (rayado), que se muestra como un relleno más suave.
+   */
+  | (BaseEntidad & { tipo: 'sombreado'; contornos: Punto2[][]; solido: boolean });
 
 export type TipoEntidadPlanta = EntidadPlanta['tipo'];
 
