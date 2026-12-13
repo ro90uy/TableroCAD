@@ -59,10 +59,61 @@ function cruzaFilas(geo: GeometriaGabinete, anchoModulos: number, x: number, y0:
   return geo.yFilas.some((yc) => desde < yc + ALTO_APARATO / 2 && yc - ALTO_APARATO / 2 < hasta);
 }
 
+/** Boca de un ducto en la pared del gabinete, por donde sale el cable (ver geometria/ductos.ts). */
+export interface BocaRuta {
+  lado: 'superior' | 'inferior' | 'izquierda' | 'derecha';
+  pos: [number, number, number];
+  radio: number;
+}
+
+/** Cuánto se mete el cable dentro del caño, pasada la pared. */
+const DENTRO_DEL_CANO = 15;
+
+/**
+ * Tramo desde la zona de cables del borne (`a` a la altura `zA`) hasta la boca
+ * del ducto: por el canal lateral (que no cruza filas) o derecho si no hay
+ * filas en el medio, y al final, a la profundidad del caño y adentro de él.
+ * Los cables de una misma boca se abren un poco según su carril.
+ */
+function hastaBoca(geo: GeometriaGabinete, anchoModulos: number, a: THREE.Vector3, zA: number, boca: BocaRuta, carril: number): THREE.Vector3[] {
+  const abrir = ((carril % 5) - 2) * Math.min(2, boca.radio / 3);
+  const [bx, by, bz] = boca.pos;
+  const pts: THREE.Vector3[] = [];
+  const desplazar = (carril % CARRILES) * PASO_CARRIL;
+  if (boca.lado === 'superior' || boca.lado === 'inferior') {
+    const arriba = boca.lado === 'superior';
+    const x = bx + abrir;
+    const yPared = arriba ? geo.alto : 0;
+    const yFin = arriba ? geo.alto + DENTRO_DEL_CANO : -DENTRO_DEL_CANO;
+    if (!cruzaFilas(geo, anchoModulos, x, zA, yPared)) {
+      // Derecho: por la zona hasta la boca y de ahí a la pared.
+      pts.push(new THREE.Vector3(x, zA, a.z));
+    } else {
+      // Por el canal del lado de la boca hasta el nivel libre junto a la pared, y por ahí hasta la boca.
+      const derecha = x > geo.xModulo0 + anchoModulos / 2;
+      const xc = xCanal(geo, anchoModulos, derecha, carril);
+      const yNivel = arriba ? geo.alto - 8 - desplazar : 8 + desplazar;
+      pts.push(new THREE.Vector3(xc, zA, a.z), new THREE.Vector3(xc, yNivel, a.z), new THREE.Vector3(x, yNivel, a.z));
+    }
+    const yAntes = arriba ? geo.alto - 4 : 4;
+    pts.push(new THREE.Vector3(x, yAntes, a.z), new THREE.Vector3(x, yAntes, bz), new THREE.Vector3(x, yFin, bz));
+  } else {
+    const izquierda = boca.lado === 'izquierda';
+    const y = by + abrir;
+    const xc = xCanal(geo, anchoModulos, !izquierda, carril);
+    const xAntes = izquierda ? 4 : geo.ancho - 4;
+    const xFin = izquierda ? -DENTRO_DEL_CANO : geo.ancho + DENTRO_DEL_CANO;
+    pts.push(new THREE.Vector3(xc, zA, a.z), new THREE.Vector3(xc, y, a.z), new THREE.Vector3(xAntes, y, a.z), new THREE.Vector3(xAntes, y, bz), new THREE.Vector3(xFin, y, bz));
+  }
+  return pts;
+}
+
 /**
  * Puntos de la ruta entre dos bornes, o de un borne a la salida del gabinete
- * (`hasta` null: sale por abajo si el borne es inferior, por arriba si es superior).
- * `carril` separa cables que comparten zona.
+ * (`hasta` null). Si el circuito va por un ducto con su entrada elegida, el
+ * cable sale por la boca de ese ducto (`boca`); si no, por abajo si el borne
+ * es inferior y por arriba si es superior. `carril` separa cables que
+ * comparten zona.
  */
 export function rutaCable(
   geo: GeometriaGabinete,
@@ -70,6 +121,7 @@ export function rutaCable(
   desde: ExtremoRuta,
   hasta: ExtremoRuta | null,
   carril: number,
+  boca?: BocaRuta,
 ): THREE.Vector3[] {
   // Si un extremo está en el fondo, el ruteo arranca desde ese extremo.
   if (hasta && desde.fila !== null && hasta.fila === null) return rutaCable(geo, anchoModulos, hasta, desde, carril).reverse();
@@ -77,7 +129,9 @@ export function rutaCable(
   const zA = yZona(geo, desde, carril);
   const puntos = [desde.pos.clone(), a.clone(), new THREE.Vector3(a.x, zA, a.z)];
 
-  if (!hasta) {
+  if (!hasta && boca) {
+    puntos.push(...hastaBoca(geo, anchoModulos, a, zA, boca, carril));
+  } else if (!hasta) {
     const ySalida = desde.lado === 'superior' ? geo.alto - 4 : 4;
     if (desde.fila === null && !cruzaFilas(geo, anchoModulos, a.x, a.y, ySalida)) {
       // Bornera del fondo con camino libre: sale derecho.

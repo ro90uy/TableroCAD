@@ -7,7 +7,7 @@ import { colocacion, geometriaGabinete, huellaFondo, posicionAparato, Z_FONDO_MM
 import { esBornera, type ItemAparato } from '../../core/catalogo/tipos.ts';
 import { aplicarEstilo3D } from '../../core/estilos/estado.ts';
 import { estadoVisible, filtrarProyecto } from '../../core/model/filtroVista.ts';
-import type { Dispositivo, ExtremoConductor, Funcion, Id, MontajeFondo, Proyecto, Tablero } from '../../core/model/tipos.ts';
+import type { Circuito, Dispositivo, Ducto, ExtremoConductor, Funcion, Id, MontajeFondo, Proyecto, Tablero } from '../../core/model/tipos.ts';
 import { colorPorFuncion } from '../../core/norma/consultas.ts';
 import { NORMA_UTE } from '../../core/norma/ute.ts';
 import { colorDeConductor, contextoDeTablero, largoPeineSugerido, motivoPeine } from '../../core/tablero/cableado.ts';
@@ -23,6 +23,7 @@ import { Cable3D } from './Cable3D.tsx';
 import { Ductos3D } from './Ductos3D.tsx';
 import { Gabinete3D } from './Gabinete3D.tsx';
 import { posicionBorne, radioCable, rutaCable, type ExtremoRuta } from './geometria/cables.ts';
+import { bocasDeDuctos, bocasPorCircuito, circuitoDeEntrada } from './geometria/ductos.ts';
 import { Peine3D } from './Peine3D.tsx';
 import { problemasPorBorne, useRevision } from './revision.ts';
 
@@ -393,7 +394,7 @@ function Peines(props: { tablero: Tablero; geo: GeometriaGabinete }) {
 }
 
 /** Cables con su ruta, color (automático o elegido) y punteras. */
-function Cables(props: { proyecto: Proyecto; tableroCompleto: Tablero; tablero: Tablero; geo: GeometriaGabinete }) {
+function Cables(props: { proyecto: Proyecto; tableroCompleto: Tablero; tablero: Tablero; geo: GeometriaGabinete; ductos: readonly Ducto[]; circuitos: readonly Circuito[] }) {
   const presionar = usePresionar();
   const seleccion = useUIStore((s) => s.seleccion);
   const semitransparente = useUIStore((s) => s.existenteSemitransparente);
@@ -401,6 +402,10 @@ function Cables(props: { proyecto: Proyecto; tableroCompleto: Tablero; tablero: 
   const filaDe = new Map(tablero.rieles.map((r) => [r.id, r.fila]));
   const dispositivos = new Map(tablero.dispositivos.map((d) => [d.id, d]));
   const anchoModulos = tablero.gabinete.modulosPorFila * geo.pasoModulo;
+  // Boca del ducto por donde sale cada circuito (y por donde entra el que alimenta al tablero).
+  const bocas = bocasPorCircuito(bocasDeDuctos(props.ductos, tablero.id, geo));
+  const deEntrada = circuitoDeEntrada(tablero, props.circuitos);
+  const bocaDe = (e: ExtremoConductor) => (e.tipo === 'salida' ? bocas.get(e.circuitoId) : e.tipo === 'entrada' && deEntrada ? bocas.get(deEntrada) : undefined);
 
   const extremo = (e: ExtremoConductor): ExtremoRuta | null => {
     if (e.tipo !== 'borne') return null;
@@ -427,8 +432,8 @@ function Cables(props: { proyecto: Proyecto; tableroCompleto: Tablero; tablero: 
         // Salidas a circuito y entrada del tablero: el cable va del borne al borde del gabinete.
         const afuera = (e: ExtremoConductor) => e.tipo === 'salida' || e.tipo === 'entrada';
         if (a && b) puntos = rutaCable(geo, anchoModulos, a, b, i);
-        else if (a && afuera(c.hasta)) puntos = rutaCable(geo, anchoModulos, a, null, i);
-        else if (b && afuera(c.desde)) puntos = rutaCable(geo, anchoModulos, b, null, i).reverse();
+        else if (a && afuera(c.hasta)) puntos = rutaCable(geo, anchoModulos, a, null, i, bocaDe(c.hasta));
+        else if (b && afuera(c.desde)) puntos = rutaCable(geo, anchoModulos, b, null, i, bocaDe(c.desde)).reverse();
         else return null;
         const { clave } = colorDeConductor(props.proyecto, props.tableroCompleto, c, NORMA_UTE.norma);
         const estilo = aplicarEstilo3D(hexDeColor(clave).hex, c.estado, semitransparente && c.estado === 'existente');
@@ -509,7 +514,7 @@ export function Escena() {
           />
           <Aparatos proyecto={proyecto} tablero={tablero} geo={geo} cablear={cablear} />
           <Peines tablero={tablero} geo={geo} />
-          <Cables proyecto={proyecto} tableroCompleto={tableroCompleto} tablero={tablero} geo={geo} />
+          <Cables proyecto={proyecto} tableroCompleto={tableroCompleto} tablero={tablero} geo={geo} ductos={vista?.ductos ?? []} circuitos={vista?.circuitos ?? []} />
           <Ductos3D ductos={vista?.ductos ?? []} tableroId={tablero.id} geo={geo} semitransparente={semitransparente} />
           <Bornes3D
             tablero={tablero}
