@@ -1,0 +1,54 @@
+{
+  "fuente": "RBT UTE, Cap. II Anexo, num. 8 (caídas de tensión) y Tabla V / num. 3.3.1 (temperatura del conductor)",
+  "edicion": "RBT N.5 (junio 2001), Cap. II Anexo",
+  "pendiente_verificar": true,
+  "_nota": "limitesPct.totalPorTipo: caída máxima entre el origen de la instalación y cualquier punto de utilización: 3 % alumbrado y 5 % otros usos (num. 8). El RBT no fija un límite por tramo ('porTipo' = no_aplica). Para un alimentador el límite se controla en los circuitos que alimenta (no_aplica). Desde la Fase 4 la app acumula desde el origen de la instalación (la salida del ICP): suma la línea general ICP → tablero general (Norma de Enlace 3.1: es parte de la instalación interior). La línea general no tiene límite propio (no_aplica): se controla en los circuitos. temperaturaServicioC: temperatura máxima del conductor (Tabla V): PVC 70 °C, XLPE 90 °C; con ρ20 y α del cobre da K = 48,4 y 45,5, los del num. 8. reactanciaMOhmPorM: el RBT calcula la caída sin reactancia (S = 2LW/KeV y LW/KeV), válido para líneas de baja reactancia (conductos, superplástico, cable armado): por eso 0.",
+  "limitesPct": {
+    "porTipo": {
+      "iluminacion": "no_aplica",
+      "tomacorrientes": "no_aplica",
+      "uso_especifico": "no_aplica",
+      "motor": "no_aplica",
+      "alimentador": "no_aplica",
+      "otro": "no_aplica",
+      "linea_general": "no_aplica"
+    },
+    "totalPorTipo": {
+      "iluminacion": 3,
+      "tomacorrientes": 5,
+      "uso_especifico": 5,
+      "motor": 5,
+      "alimentador": "no_aplica",
+      "otro": 5,
+      "linea_general": "no_aplica"
+    }
+  },
+  "temperaturaServicioC": {
+    "PVC": 70,
+    "XLPE": 90
+  },
+  "reactanciaMOhmPorM": {
+    "0.75": 0,
+    "1": 0,
+    "1.5": 0,
+    "2": 0,
+    "2.5": 0,
+    "4": 0,
+    "6": 0,
+    "10": 0,
+    "16": 0,
+    "25": 0,
+    "35": 0,
+    "50": 0,
+    "70": 0,
+    "95": 0,
+    "120": 0,
+    "150": 0,
+    "185": 0,
+    "240": 0,
+    "300": 0,
+    "400": 0,
+    "500": 0,
+    "630": 0
+  }
+}

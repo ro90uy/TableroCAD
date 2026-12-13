@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import { circuito, ID_LINEA_GENERAL, proyecto, seccional, tablero } from '../../../tests/helpers/constructores.ts';
+import { normaPrueba } from '../../../tests/helpers/normaPrueba.ts';
+import { calcularProyecto } from '../calc/proyecto.ts';
+import type { Conductor, Dispositivo, Estado, Funcion, Proyecto } from '../model/tipos.ts';
+import { cambiarParam, type ResultadoOperacion } from '../tablero/operaciones.ts';
+import { estructuraDistribucion, estructuraTablero, ordenCircuitos, referenciasAparatos } from './estructura.ts';
+import { generarUnifilar, textoConductor } from './hojas.ts';
+
+const norma = normaPrueba();
+const ap = (id: string, catalogoId: string, modulo: number, params: Record<string, unknown> = {}, estado: Estado = 'nuevo'): Dispositivo => ({
+  id,
+  catalogoId,
+  rielId: 'R1',
+  modulo,
+  estado,
+  params,
+});
+const cable = (id: string, a: string, ab: string, b: string | { salida: string }, bb: string, funcion: Funcion = 'L1'): Conductor => ({
+  id,
+  desde: { tipo: 'borne', elementoId: a, borneId: ab },
+  hasta: typeof b === 'string' ? { tipo: 'borne', elementoId: b, borneId: bb } : { tipo: 'salida', circuitoId: b.salida },
+  funcion,
+  estado: 'nuevo',
+  seccionMm2: 2.5,
+  color: null,
+  terminalDesde: 'puntera',
+  terminalHasta: 'ninguno',
+});
+
+/**
+ * TG: IG (general 2P) → ID (diferencial 2P) → Q1 y Q2 (térmicas 1P+N) → C1 y C2.
+ * Q3 (térmica) alimenta a TS1. C9 no tiene protección. Q4 queda de reserva.
+ */
+function proyectoPrueba(): Proyecto {
+  return proyecto({
+    tableros: [
+      tablero({
+        id: 'TG',
+        rieles: [{ id: 'R1', fila: 0, modulos: 18 }],
+        dispositivos: [
+          ap('IG', 'general-2p', 0, { in: 40 }),
+          ap('ID', 'diferencial-2p', 2, { in: 40, idn: 30, claseDif: 'A' }),
+          ap('Q1', 'termica-1pn', 4, { in: 10, curva: 'C', icn: 4500 }),
+          ap('Q2', 'termica-1pn', 6, { in: 16, curva: 'C' }, 'existente'),
+          ap('Q3', 'termica-1pn', 8, { in: 20, curva: 'C' }),
+          ap('Q4', 'termica-1pn', 10, { in: 16, curva: 'C' }),
+        ],
+        conductores: [
+          cable('a', 'IG', '2', 'ID', '1'),
+          cable('b', 'IG', '4', 'ID', '3', 'N'),
+          ...['Q1', 'Q2', 'Q3', 'Q4'].flatMap((q) => [cable(`${q}f`, 'ID', '2', q, '1'), cable(`${q}n`, 'ID', '4', q, '3', 'N')]),
+          cable('s1', 'Q1', '2', { salida: 'C1' }, ''),
+          cable('s2', 'Q2', '2', { salida: 'C2' }, ''),
+        ],
+      }),
+      seccional('TS1', { desde: 'TG', dispositivoId: 'Q3', circuitoId: 'F1' }, { nombre: 'TS1 Cocina' }),
+    ],
+    circuitos: [
+      circuito({ id: 'C2', tableroId: 'TG', nombre: 'Tomas & enchufes', tipo: 'tomacorrientes', potenciaW: 2000, estado: 'existente' }),
+      circuito({ id: 'C1', tableroId: 'TG', nombre: 'Luces', tipo: 'iluminacion', potenciaW: 800 }),
+      circuito({ id: 'C9', tableroId: 'TG', nombre: 'Patio' }),
+      circuito({ id: 'F1', tableroId: 'TG', tipo: 'alimentador', alimentaTableroId: 'TS1', nombre: 'Alimentador TS1' }),
+      circuito({ id: 'C5', tableroId: 'TS1', nombre: 'Horno', potenciaW: 2500 }),
+    ],
+    lineaGeneral: { longitud: { modo: 'manual', m: 6 } },
+  });
+}
+
+describe('estructura del unifilar', () => {
+  const p = proyectoPrueba();
+  const res = calcularProyecto(p, norma);
+
+  it('referencias en orden físico: IG, ID1, Q1…', () => {
+    const tg = p.tableros[0];
+    if (!tg) throw new Error();
+    expect([...referenciasAparatos(tg).entries()]).toEqual([
+      ['IG', 'IG'],
+      ['ID', 'ID1'],
+      ['Q1', 'Q1'],
+      ['Q2', 'Q2'],
+      ['Q3', 'Q3'],
+      ['Q4', 'Q4'],
+    ]);
+  });
+
+  it('el árbol sale del cableado: general → diferencial → térmicas → circuitos', () => {
+    const e = estructuraTablero(p, 'TG', res);
+    if (!e) throw new Error();
+    expect(e.raices.map((a) => a.ref)).toEqual(['IG']);
+    const id = e.raices[0]?.hijos[0];
+    expect(id?.ref).toBe('ID1');
+    expect(id?.hijos.map((h) => [h.ref, h.salidas.map((s) => s.nombre)])).toEqual([
+      ['Q1', ['Luces']],
+      ['Q2', ['Tomas & enchufes']],
+      ['Q3', ['Alimentador TS1']],
+      ['Q4', []],
+    ]);
+    expect(id?.hijos[2]?.salidas[0]?.alimenta).toEqual({ tableroId: 'TS1', nombre: 'TS1 Cocina' });
+    expect(e.sinProteccion.map((s) => s.nombre)).toEqual(['Patio']);
+    // Numeración de izquierda a derecha, la misma de la tabla de circuitos.
+    expect(e.salidas.map((s) => `C${s.numero} ${s.nombre}`)).toEqual(['C1 Luces', 'C2 Tomas & enchufes', 'C3 Alimentador TS1', 'C4 Patio']);
+    expect(ordenCircuitos(p, 'TG', res)).toEqual(['C1', 'C2', 'F1', 'C9']);
+    expect(e.origen).toMatchObject({ tipo: 'icp', linea: { circuitoId: ID_LINEA_GENERAL } });
+    expect(e.estados).toEqual(['existente', 'nuevo']);
+  });
+
+  it('un seccional indica de qué tablero y salida viene', () => {
+    expect(estructuraTablero(p, 'TS1', res)?.origen).toMatchObject({ tipo: 'alimentado', desdeNombre: 'TG', ref: 'Q3', alimentador: { circuitoId: 'F1' } });
+    const d = estructuraDistribucion(p, res);
+    expect(d.raiz?.nombre).toBe('TG');
+    expect(d.raiz?.hijos.map((h) => [h.nombre, h.refSalida])).toEqual([['TS1 Cocina', 'Q3']]);
+  });
+});
+
+describe('hojas SVG', () => {
+  const p = proyectoPrueba();
+  const res = calcularProyecto(p, norma);
+  const hojas = generarUnifilar(p, res, { formato: 'A3', letrasEstado: false });
+
+  it('una hoja de distribución y una por tablero, en A3 con rótulo', () => {
+    expect(hojas.map((h) => [h.id, h.titulo])).toEqual([
+      ['distribucion', 'Esquema general de distribución'],
+      ['tablero:TG', 'Unifilar TG'],
+      ['tablero:TS1', 'Unifilar TS1 Cocina'],
+    ]);
+    for (const h of hojas) {
+      expect(h.svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm"')).toBe(true);
+      expect(h.svg.endsWith('</svg>')).toBe(true);
+      expect(h.svg).toContain('>Prueba</text>');
+    }
+    expect(hojas[1]?.svg).toContain('>2 de 3</text>');
+  });
+
+  it('muestra protección, sección, caída y el cuadro de cargas; escapa los textos', () => {
+    const svg = hojas[1]?.svg ?? '';
+    expect(svg).toContain('>C10</text>'); // Q1: curva C, 10 A
+    expect(svg).toContain('>4,5 kA</text>');
+    expect(svg).toContain('>40 A 30 mA A</text>');
+    expect(svg).toContain('Tomas &amp; enchufes');
+    expect(svg).toContain('>sigue en hoja 3</text>');
+    expect(svg).toContain('Cuadro de cargas · TG');
+    expect(svg).toContain('>Línea general</text>');
+    expect(svg).toContain('>Reserva</text>');
+    expect(svg).toContain('>Sin protección</text>');
+    // Sin caracteres fuera de WinAnsi (el PDF usa las fuentes estándar).
+    expect(svg).not.toMatch(/[ΔφΦ→≤√]/);
+  });
+
+  it('cada estado con su estilo y la leyenda de los estados presentes', () => {
+    const svg = hojas[1]?.svg ?? '';
+    expect(svg).toContain('stroke="#808080" stroke-width="0.18"'); // existente: gris fino y discontinuo
+    expect(svg).toContain('stroke-dasharray="3 1.5"');
+    expect(svg).toContain('>Existente</text>');
+    expect(svg).toContain('>Nuevo</text>');
+    expect(svg).not.toContain('>A retirar</text>');
+    const conLetras = generarUnifilar(p, res, { formato: 'A4', letrasEstado: true })[1]?.svg ?? '';
+    expect(conLetras).toContain('width="297mm" height="210mm"');
+    expect(conLetras).toContain('>Existente (E)</text>');
+  });
+
+  it('al cambiar la térmica en el 3D, el unifilar se actualiza solo', () => {
+    const r: ResultadoOperacion = cambiarParam(p, 'TG', 'Q1', 'in', 16);
+    if (!r.ok) throw new Error(r.motivo);
+    const otra = generarUnifilar(r.proyecto, calcularProyecto(r.proyecto, norma), { formato: 'A3', letrasEstado: false })[1]?.svg ?? '';
+    expect(otra).toContain('>C16</text>');
+    expect(otra).not.toContain('>C10</text>');
+  });
+
+  it('formato del conductor: fases, neutro y PE', () => {
+    const r = { seccion: 2.5, seccionNeutro: 2.5, seccionPE: 2.5 } as Parameters<typeof textoConductor>[1];
+    expect(textoConductor(['L1'], r)).toBe('2×2,5+T2,5');
+    expect(textoConductor(['L1', 'L2', 'L3'], { ...r, seccion: 10, seccionNeutro: 6, seccionPE: 10 } as typeof r)).toBe('3×10+N6+T10');
+    expect(textoConductor(['L1', 'L2'], { ...r, seccionNeutro: null, seccionPE: null } as typeof r)).toBe('2×2,5');
+    expect(textoConductor(['L1'], undefined)).toBe('—');
+  });
+});

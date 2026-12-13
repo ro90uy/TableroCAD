@@ -1,0 +1,26 @@
+[package]
+name = "tablerocad"
+version = "0.0.1"
+description = "TableroCAD: tableros eléctricos en 3D, unifilar y cálculo de secciones según el RBT de UTE"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Rust mínimo: solo arranca la ventana y registra los plugins de diálogos y disco.
+# Toda la lógica vive en el frontend (src/core).
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+
+# Perfil de release orientado a tamaño (objetivo: instalador < 20 MB).
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,8 @@
+{
+  "fuente": "RBT UTE, Cap. XIX num. 1 (motores monofásicos hasta 5 HP) y num. 1.1.1 (conductores de un motor solo: 125 % de la corriente a plena carga)",
+  "edicion": "RBT N.5 / C XIX (noviembre 2011)",
+  "pendiente_verificar": true,
+  "_nota": "factorConductorMotorSolo: 'los conductores de conexión que alimentan a un solo motor deberán estar dimensionados para una corriente no inferior al 125 % de la corriente a plena carga' (num. 1.1.1). La app lo aplica a los circuitos de tipo motor: además de In ≤ Iz, pide Iz corregida ≥ 1,25 × Ib, con Ib la corriente de la potencia cargada (se toma como la de plena carga). No se aplica todavía a varios motores en un circuito o en un alimentador (num. 1.1.2: 125 % del de mayor potencia más la corriente de los demás; carga combinada, num. 1.1.3), porque la app no sabe qué cargas de un seccional son motores. potenciaMaxMonofasicoHP: 'se autorizará la conexión de motores monofásicos, hasta una potencia máxima de 5 HP' (num. 1). La app compara la potencia cargada del circuito con 5 HP = 3,73 kW (1 HP = 745,7 W). La potencia cargada es la eléctrica y la del motor es la mecánica de placa, así que el aviso pide verificar la placa. Sin cargar (no entran en el cálculo): protección contra sobrecargas en todas las fases para motores de más de 0,75 kW (num. 1.2); relación corriente de arranque / plena carga del Cuadro I para motores de más de 4 kW, y arranque directo simultáneo hasta el 20 % de la potencia contratada, o el 40 % si se respeta el Cuadro I (num. 1.4). null = dato todavía no cargado.",
+  "factorConductorMotorSolo": 1.25,
+  "potenciaMaxMonofasicoHP": 5
+}

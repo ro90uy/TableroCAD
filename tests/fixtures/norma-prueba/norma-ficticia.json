@@ -1,0 +1,296 @@
+{
+  "_nota": "VALORES FICTICIOS, inventados solo para los tests de core/calc. NO son del RBT de UTE ni de ninguna norma. No usar en la app.",
+  "corrientesAdmisibles": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "metodos": {
+      "M1": {
+        "descripcion": "Método ficticio de prueba",
+        "tablas": [
+          {
+            "aislacion": "PVC",
+            "conductoresCargados": 2,
+            "valores": {
+              "1.5": 15,
+              "2.5": 21,
+              "4": 28,
+              "6": 36,
+              "10": 50,
+              "16": 66,
+              "25": 84
+            }
+          },
+          {
+            "aislacion": "PVC",
+            "conductoresCargados": 3,
+            "valores": {
+              "1.5": 13,
+              "2.5": 18,
+              "4": 24,
+              "6": 31,
+              "10": 44,
+              "16": 59,
+              "25": 77
+            }
+          },
+          {
+            "aislacion": "XLPE",
+            "conductoresCargados": 2,
+            "valores": {
+              "1.5": 19,
+              "2.5": 26,
+              "4": 35,
+              "6": 45,
+              "10": 62,
+              "16": 83,
+              "25": 106
+            }
+          }
+        ]
+      }
+    }
+  },
+  "factoresTemperatura": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "porAislacion": {
+      "PVC": {
+        "30": 1,
+        "40": 0.8,
+        "50": 0.6
+      },
+      "XLPE": {
+        "30": 1,
+        "40": 0.9
+      }
+    }
+  },
+  "factoresAgrupamiento": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "porMetodo": {
+      "M1": {
+        "1": 1,
+        "2": 0.8,
+        "3": 0.7,
+        "6": 0.5
+      }
+    }
+  },
+  "caidaTension": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "limitesPct": {
+      "porTipo": {
+        "iluminacion": 3,
+        "tomacorrientes": 5,
+        "uso_especifico": 5,
+        "motor": 5,
+        "alimentador": 1,
+        "otro": 5,
+        "linea_general": 1
+      },
+      "totalPorTipo": {
+        "iluminacion": 5,
+        "tomacorrientes": 5,
+        "uso_especifico": 5,
+        "motor": 5,
+        "alimentador": 5,
+        "otro": 5,
+        "linea_general": "no_aplica"
+      }
+    },
+    "temperaturaServicioC": {
+      "PVC": 70,
+      "XLPE": 90
+    },
+    "reactanciaMOhmPorM": {
+      "1.5": 0,
+      "2.5": 0,
+      "4": 0,
+      "6": 0,
+      "10": 0,
+      "16": 0,
+      "25": 0.08
+    }
+  },
+  "seccionesMinimas": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "porTipo": {
+      "iluminacion": 1.5,
+      "tomacorrientes": 2.5,
+      "uso_especifico": 4,
+      "motor": 2.5,
+      "alimentador": 6,
+      "otro": 1.5,
+      "linea_general": 6
+    }
+  },
+  "conductorProteccion": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "tramos": [
+      {
+        "hastaMm2": 16,
+        "regla": {
+          "tipo": "igual_fase"
+        }
+      },
+      {
+        "hastaMm2": 35,
+        "regla": {
+          "tipo": "fija",
+          "mm2": 16
+        }
+      },
+      {
+        "hastaMm2": "sin_tope",
+        "regla": {
+          "tipo": "fraccion_fase",
+          "factor": 0.5
+        }
+      }
+    ]
+  },
+  "conductorNeutro": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "trifasico": {
+      "tramos": [
+        {
+          "hastaMm2": "sin_tope",
+          "regla": {
+            "tipo": "igual_fase"
+          }
+        }
+      ]
+    }
+  },
+  "diferencial": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "porTipo": {
+      "iluminacion": {
+        "requiere": true,
+        "idnMa": 30
+      },
+      "tomacorrientes": {
+        "requiere": true,
+        "idnMa": 30
+      },
+      "uso_especifico": {
+        "requiere": true,
+        "idnMa": 30
+      },
+      "motor": {
+        "requiere": true,
+        "idnMa": 300
+      },
+      "alimentador": {
+        "requiere": false,
+        "idnMa": "no_aplica"
+      },
+      "otro": {
+        "requiere": true,
+        "idnMa": 30
+      },
+      "linea_general": {
+        "requiere": false,
+        "idnMa": "no_aplica"
+      }
+    },
+    "aplicaIdnEnDestinos": [
+      "vivienda",
+      "comercio",
+      "industria",
+      "otro"
+    ]
+  },
+  "coloresConductores": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "fases": {
+      "L1": "c-l1",
+      "L2": "c-l2",
+      "L3": "c-l3"
+    },
+    "neutro": "c-n",
+    "proteccion": {
+      "PE": "c-pe",
+      "PEN": "c-pen"
+    },
+    "admitidosEnPE": [
+      "c-pe",
+      "c-pe-transitorio"
+    ],
+    "prohibidosEnFase": {
+      "siempre": [
+        "c-pe",
+        "c-pe-transitorio"
+      ],
+      "conNeutro": [
+        "c-n"
+      ]
+    }
+  },
+  "proteccionesNormalizadas": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "corrientesNominalesA": [
+      6,
+      10,
+      16,
+      20,
+      25,
+      32,
+      40,
+      50,
+      63
+    ],
+    "curvas": [
+      "B",
+      "C",
+      "D"
+    ],
+    "sobrecarga": {
+      "k2": 1.45,
+      "factorIz": 1.45
+    }
+  },
+  "desequilibrio": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "admitidoPctPorPotenciaKW": {
+      "10": 30,
+      "sin_tope": 10
+    }
+  },
+  "motores": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "factorConductorMotorSolo": 1.5,
+    "potenciaMaxMonofasicoHP": 2
+  },
+  "bocasPorCircuito": {
+    "fuente": "FICTICIO (tests)",
+    "edicion": "prueba",
+    "pendiente_verificar": false,
+    "maximoPorProteccion": {
+      "luz": 3,
+      "toma": 4
+    }
+  }
+}

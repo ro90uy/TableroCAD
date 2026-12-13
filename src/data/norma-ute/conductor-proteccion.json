@@ -1,0 +1,25 @@
+{
+  "fuente": "RBT UTE, Cap. XXIII num. 4 y 10.1 b) (interpretación, decidida por Rodrigo el 2026-12-12)",
+  "edicion": "RBT N.5 (junio 2001)",
+  "pendiente_verificar": true,
+  "_nota": "Sección del conductor de protección (PE) según la sección de fase S. El RBT no trae una regla explícita por circuito. Interpretación (la aceptó Rodrigo, 2026-12-12): el num. 4 dice que en viviendas, pequeños comercios o industrias individuales con cargas de hasta 15 kW en 220 V o 20 kW en 380 V 'las secciones de los conductores de protección serán los indicados en el numeral 10', y el num. 10.1 b) dice que, si las líneas repartidoras son de menos de 16 mm², 'serán de igual sección que los conductores de fase'. Por eso: PE = sección de la fase, para todas las secciones. Vale solo dentro de 'alcance' (num. 4): viviendas, pequeños comercios o industrias, con cargas solicitadas de hasta 15 kW en 220 V o 20 kW en 380 V (la app toma la potencia contratada; 220 V = monofásico o IT de 230 V, 380 V = trifásico de 400 V). Fuera de eso el RBT no da la regla (revisados los 30 capítulos el 2026-12-13) (el num. 10.1 a pide dimensionarlo por la corriente de falta y su duración) y el cálculo da el PE como 'sin dato'. Formato: tramos en orden, cada uno hasta 'hastaMm2' inclusive, el último \"sin_tope\"; reglas {\"tipo\": \"igual_fase\"}, {\"tipo\": \"fija\", \"mm2\": N} o {\"tipo\": \"fraccion_fase\", \"factor\": F}. null = dato todavía no cargado.",
+  "tramos": [
+    {
+      "hastaMm2": "sin_tope",
+      "regla": {
+        "tipo": "igual_fase"
+      }
+    }
+  ],
+  "alcance": {
+    "destinos": [
+      "vivienda",
+      "comercio",
+      "industria"
+    ],
+    "potenciaMaxKW": {
+      "220": 15,
+      "380": 20
+    }
+  }
+}

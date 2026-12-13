@@ -1,0 +1,4 @@
+{
+  "_nota": "Secciones de cable que se ofrecen al cablear, en mm²: las de docs/04-COMPONENTES.md más 2 mm² (pedido de Rodrigo). No es la lista normativa de secciones de cálculo: esa sale de las tablas de src/data/norma-ute.",
+  "seccionesMm2": [1.5, 2, 2.5, 4, 6, 10, 16, 25]
+}

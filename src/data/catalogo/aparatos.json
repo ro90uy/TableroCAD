@@ -1,0 +1,851 @@
+{
+  "_nota": "Aparatos modulares (docs/04-COMPONENTES.md). Medidas típicas DIN 43880 en mm, editables; no son valores normativos. 'ancho' = 17,5 mm por módulo (paso de 18 mm). 'profHombro': profundidad hasta los hombros donde están los bornes. Si un ítem no trae 'bornes', se generan: un borne arriba y uno abajo por polo, sobre el hombro. Los parámetros 'lista_norma' toman sus opciones de src/data/norma-ute/protecciones-normalizadas.json; mientras esa lista esté en null, el valor se carga a mano. 'defecto': null = sin elegir. Borneras (medidas según fotos de productos típicos que pasó Rodrigo, editables): pueden ir en el riel o contra el fondo del gabinete ('montajeFondo'). De distribución: barras de cobre escalonadas, una por polo, con 1 entrada y 'salidasPorPolo' salidas, todas unidas; soportes negros y tapa transparente; asignación de polos por defecto según docs/04 (2P: L y N; 3P: L1, L2, L3; 4P: L1, L2, L3, N). De neutro y de tierra: barra de bronce con 'tornillos' bornes unidos, sobre una base con patas. 'colorCuerpo': color de la base o los soportes.",
+  "items": [
+    {
+      "id": "termica-1p",
+      "tipo": "termica",
+      "nombre": "Interruptor termomagnético 1P",
+      "variante": "1P",
+      "modulos": 1,
+      "polos": [
+        "L"
+      ],
+      "dimMm": {
+        "ancho": 17.5,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "curva": {
+          "tipo": "lista_norma",
+          "lista": "curvas",
+          "etiqueta": "Curva"
+        },
+        "icn": {
+          "tipo": "enum",
+          "valores": [
+            3000,
+            4500,
+            6000,
+            10000
+          ],
+          "defecto": 4500,
+          "etiqueta": "Poder de corte",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "termica-1pn",
+      "tipo": "termica",
+      "nombre": "Interruptor termomagnético 1P+N",
+      "variante": "1P+N",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "curva": {
+          "tipo": "lista_norma",
+          "lista": "curvas",
+          "etiqueta": "Curva"
+        },
+        "icn": {
+          "tipo": "enum",
+          "valores": [
+            3000,
+            4500,
+            6000,
+            10000
+          ],
+          "defecto": 4500,
+          "etiqueta": "Poder de corte",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "termica-2p",
+      "tipo": "termica",
+      "nombre": "Interruptor termomagnético 2P",
+      "variante": "2P",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "L"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "curva": {
+          "tipo": "lista_norma",
+          "lista": "curvas",
+          "etiqueta": "Curva"
+        },
+        "icn": {
+          "tipo": "enum",
+          "valores": [
+            3000,
+            4500,
+            6000,
+            10000
+          ],
+          "defecto": 4500,
+          "etiqueta": "Poder de corte",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "termica-3p",
+      "tipo": "termica",
+      "nombre": "Interruptor termomagnético 3P",
+      "variante": "3P",
+      "modulos": 3,
+      "polos": [
+        "L",
+        "L",
+        "L"
+      ],
+      "dimMm": {
+        "ancho": 52.5,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "curva": {
+          "tipo": "lista_norma",
+          "lista": "curvas",
+          "etiqueta": "Curva"
+        },
+        "icn": {
+          "tipo": "enum",
+          "valores": [
+            3000,
+            4500,
+            6000,
+            10000
+          ],
+          "defecto": 4500,
+          "etiqueta": "Poder de corte",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "termica-4p",
+      "tipo": "termica",
+      "nombre": "Interruptor termomagnético 4P",
+      "variante": "4P",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "L",
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 70,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "curva": {
+          "tipo": "lista_norma",
+          "lista": "curvas",
+          "etiqueta": "Curva"
+        },
+        "icn": {
+          "tipo": "enum",
+          "valores": [
+            3000,
+            4500,
+            6000,
+            10000
+          ],
+          "defecto": 4500,
+          "etiqueta": "Poder de corte",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "diferencial-2p",
+      "tipo": "diferencial",
+      "nombre": "Interruptor diferencial 2P",
+      "variante": "2P",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "idn": {
+          "tipo": "enum",
+          "valores": [
+            30,
+            300
+          ],
+          "defecto": null,
+          "etiqueta": "IΔn",
+          "unidad": "mA"
+        },
+        "claseDif": {
+          "tipo": "enum",
+          "valores": [
+            "AC",
+            "A"
+          ],
+          "defecto": null,
+          "etiqueta": "Tipo"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#1f5fae"
+    },
+    {
+      "id": "diferencial-4p",
+      "tipo": "diferencial",
+      "nombre": "Interruptor diferencial 4P",
+      "variante": "4P",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "L",
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 70,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "idn": {
+          "tipo": "enum",
+          "valores": [
+            30,
+            300
+          ],
+          "defecto": null,
+          "etiqueta": "IΔn",
+          "unidad": "mA"
+        },
+        "claseDif": {
+          "tipo": "enum",
+          "valores": [
+            "AC",
+            "A"
+          ],
+          "defecto": null,
+          "etiqueta": "Tipo"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#1f5fae"
+    },
+    {
+      "id": "general-2p",
+      "tipo": "general",
+      "nombre": "Interruptor general / seccionador 2P",
+      "variante": "2P",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 35,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#c62828"
+    },
+    {
+      "id": "general-4p",
+      "tipo": "general",
+      "nombre": "Interruptor general / seccionador 4P",
+      "variante": "4P",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "L",
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 70,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 35,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#c62828"
+    },
+    {
+      "id": "protector-tension-1pn",
+      "tipo": "protector_tension",
+      "nombre": "Protector de tensión (sobre y subtensión) 1P+N",
+      "variante": "1P+N",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "umaxV": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Corta arriba de",
+          "unidad": "V"
+        },
+        "uminV": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Corta abajo de",
+          "unidad": "V"
+        },
+        "reconexionS": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Reconexión",
+          "unidad": "s"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "protector-tension-4p",
+      "tipo": "protector_tension",
+      "nombre": "Protector de tensión (sobre y subtensión) 3P+N",
+      "variante": "3P+N",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "L",
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 70,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "in": {
+          "tipo": "lista_norma",
+          "lista": "corrientesNominalesA",
+          "etiqueta": "In",
+          "unidad": "A"
+        },
+        "umaxV": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Corta arriba de",
+          "unidad": "V"
+        },
+        "uminV": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Corta abajo de",
+          "unidad": "V"
+        },
+        "reconexionS": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Reconexión",
+          "unidad": "s"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "dps-1pn",
+      "tipo": "protector_transitorias",
+      "nombre": "Protector contra sobretensiones transitorias 1P+N",
+      "variante": "1P+N",
+      "modulos": 2,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 35,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "tipoDps": {
+          "tipo": "enum",
+          "valores": [
+            "1",
+            "2",
+            "1+2"
+          ],
+          "defecto": "2",
+          "etiqueta": "Tipo"
+        },
+        "inKa": {
+          "tipo": "enum",
+          "valores": [
+            5,
+            10,
+            20
+          ],
+          "defecto": 20,
+          "etiqueta": "In de descarga",
+          "unidad": "kA"
+        },
+        "imaxKa": {
+          "tipo": "enum",
+          "valores": [
+            20,
+            40,
+            65
+          ],
+          "defecto": 40,
+          "etiqueta": "Imax",
+          "unidad": "kA"
+        },
+        "upKv": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Up (nivel de protección)",
+          "unidad": "kV"
+        },
+        "ucV": {
+          "tipo": "enum",
+          "valores": [
+            275,
+            320,
+            385,
+            440
+          ],
+          "defecto": 275,
+          "etiqueta": "Uc",
+          "unidad": "V"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "dps-4p",
+      "tipo": "protector_transitorias",
+      "nombre": "Protector contra sobretensiones transitorias 3P+N",
+      "variante": "3P+N",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "L",
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 70,
+        "alto": 85,
+        "prof": 72,
+        "altoFrente": 45,
+        "profHombro": 44
+      },
+      "seccionMaxBorneMm2": 25,
+      "params": {
+        "tipoDps": {
+          "tipo": "enum",
+          "valores": [
+            "1",
+            "2",
+            "1+2"
+          ],
+          "defecto": "2",
+          "etiqueta": "Tipo"
+        },
+        "inKa": {
+          "tipo": "enum",
+          "valores": [
+            5,
+            10,
+            20
+          ],
+          "defecto": 20,
+          "etiqueta": "In de descarga",
+          "unidad": "kA"
+        },
+        "imaxKa": {
+          "tipo": "enum",
+          "valores": [
+            20,
+            40,
+            65
+          ],
+          "defecto": 40,
+          "etiqueta": "Imax",
+          "unidad": "kA"
+        },
+        "upKv": {
+          "tipo": "numero",
+          "defecto": null,
+          "etiqueta": "Up (nivel de protección)",
+          "unidad": "kV"
+        },
+        "ucV": {
+          "tipo": "enum",
+          "valores": [
+            275,
+            320,
+            385,
+            440
+          ],
+          "defecto": 275,
+          "etiqueta": "Uc",
+          "unidad": "V"
+        }
+      },
+      "aceptaPeine": true,
+      "colorPalanca": "#2f2f2f"
+    },
+    {
+      "id": "bornera-dist-2p",
+      "tipo": "bornera_distribucion",
+      "nombre": "Bornera de distribución 2P",
+      "variante": "2P",
+      "modulos": 4,
+      "polos": [
+        "L",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 63,
+        "alto": 40,
+        "prof": 38,
+        "altoFrente": 40,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "salidasPorPolo": 6,
+        "seccionMaxEntradaMm2": 35
+      },
+      "params": {
+        "in": {
+          "tipo": "numero",
+          "etiqueta": "Corriente nominal",
+          "unidad": "A",
+          "defecto": null
+        }
+      },
+      "aceptaPeine": false,
+      "colorPalanca": "#9aa0a6",
+      "colorCuerpo": "#2b2b2b",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-dist-3p",
+      "tipo": "bornera_distribucion",
+      "nombre": "Bornera de distribución 3P",
+      "variante": "3P",
+      "modulos": 4,
+      "polos": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "dimMm": {
+        "ancho": 63,
+        "alto": 52,
+        "prof": 41,
+        "altoFrente": 52,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "salidasPorPolo": 6,
+        "seccionMaxEntradaMm2": 35
+      },
+      "params": {
+        "in": {
+          "tipo": "numero",
+          "etiqueta": "Corriente nominal",
+          "unidad": "A",
+          "defecto": null
+        }
+      },
+      "aceptaPeine": false,
+      "colorPalanca": "#9aa0a6",
+      "colorCuerpo": "#2b2b2b",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-dist-4p",
+      "tipo": "bornera_distribucion",
+      "nombre": "Bornera de distribución 4P",
+      "variante": "4P",
+      "modulos": 4,
+      "polos": [
+        "L1",
+        "L2",
+        "L3",
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 63,
+        "alto": 64,
+        "prof": 44,
+        "altoFrente": 64,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "salidasPorPolo": 6,
+        "seccionMaxEntradaMm2": 35
+      },
+      "params": {
+        "in": {
+          "tipo": "numero",
+          "etiqueta": "Corriente nominal",
+          "unidad": "A",
+          "defecto": null
+        }
+      },
+      "aceptaPeine": false,
+      "colorPalanca": "#9aa0a6",
+      "colorCuerpo": "#2b2b2b",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-n-8",
+      "tipo": "bornera_n",
+      "nombre": "Bornera de neutro de 8 tornillos",
+      "variante": "N × 8",
+      "modulos": 4,
+      "polos": [
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 62,
+        "alto": 16,
+        "prof": 28,
+        "altoFrente": 16,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "tornillos": 8
+      },
+      "params": {},
+      "aceptaPeine": false,
+      "colorPalanca": "#1e5bc6",
+      "colorCuerpo": "#1e5bc6",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-n-12",
+      "tipo": "bornera_n",
+      "nombre": "Bornera de neutro de 12 tornillos",
+      "variante": "N × 12",
+      "modulos": 6,
+      "polos": [
+        "N"
+      ],
+      "dimMm": {
+        "ancho": 92,
+        "alto": 16,
+        "prof": 28,
+        "altoFrente": 16,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "tornillos": 12
+      },
+      "params": {},
+      "aceptaPeine": false,
+      "colorPalanca": "#1e5bc6",
+      "colorCuerpo": "#1e5bc6",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-pe-8",
+      "tipo": "bornera_pe",
+      "nombre": "Bornera de tierra de 8 tornillos",
+      "variante": "PE × 8",
+      "modulos": 4,
+      "polos": [
+        "PE"
+      ],
+      "dimMm": {
+        "ancho": 62,
+        "alto": 16,
+        "prof": 28,
+        "altoFrente": 16,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "tornillos": 8
+      },
+      "params": {},
+      "aceptaPeine": false,
+      "colorPalanca": "#2e9a3e",
+      "colorCuerpo": "#2e9a3e",
+      "montajeFondo": true
+    },
+    {
+      "id": "bornera-pe-12",
+      "tipo": "bornera_pe",
+      "nombre": "Bornera de tierra de 12 tornillos",
+      "variante": "PE × 12",
+      "modulos": 6,
+      "polos": [
+        "PE"
+      ],
+      "dimMm": {
+        "ancho": 92,
+        "alto": 16,
+        "prof": 28,
+        "altoFrente": 16,
+        "profHombro": 20
+      },
+      "seccionMaxBorneMm2": 16,
+      "bornera": {
+        "tornillos": 12
+      },
+      "params": {},
+      "aceptaPeine": false,
+      "colorPalanca": "#2e9a3e",
+      "colorCuerpo": "#2e9a3e",
+      "montajeFondo": true
+    }
+  ]
+}

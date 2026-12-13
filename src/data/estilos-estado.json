@@ -1,0 +1,62 @@
+{
+  "_nota": "Convención visual de existente / nuevo / a retirar (docs/01-ESPECIFICACION.md, sección 0). No es normativa: se puede ajustar. Todo el código la lee desde src/core/estilos/estado.ts. Colores en hex; null en 'color' significa 'el color normal del elemento'.",
+  "estados": {
+    "existente": {
+      "etiqueta": "Existente",
+      "letra": "E",
+      "plano": {
+        "color": "#808080",
+        "grosorMm": 0.18,
+        "linea": "discontinua",
+        "patronMm": [3, 1.5],
+        "tachado": "ninguno"
+      },
+      "tresD": {
+        "modo": "desaturado",
+        "saturacion": 0.15,
+        "colorTinte": null,
+        "intensidadTinte": 0,
+        "opacidadSemitransparente": 0.45
+      },
+      "dxf": { "sufijoCapa": "-EXIST" }
+    },
+    "nuevo": {
+      "etiqueta": "Nuevo",
+      "letra": "N",
+      "plano": {
+        "color": null,
+        "grosorMm": 0.5,
+        "linea": "continua",
+        "patronMm": [],
+        "tachado": "ninguno"
+      },
+      "tresD": {
+        "modo": "normal",
+        "saturacion": 1,
+        "colorTinte": null,
+        "intensidadTinte": 0,
+        "opacidadSemitransparente": 1
+      },
+      "dxf": { "sufijoCapa": "-NUEVO" }
+    },
+    "retirar": {
+      "etiqueta": "A retirar",
+      "letra": "R",
+      "plano": {
+        "color": "#d32f2f",
+        "grosorMm": 0.35,
+        "linea": "continua",
+        "patronMm": [],
+        "tachado": "cruces"
+      },
+      "tresD": {
+        "modo": "tinte",
+        "saturacion": 1,
+        "colorTinte": "#e53935",
+        "intensidadTinte": 0.55,
+        "opacidadSemitransparente": 1
+      },
+      "dxf": { "sufijoCapa": "-RETIRAR" }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "fuente": "RBT UTE, Cap. II Anexo, Tabla XIV (num. 3.3.2, 4.1 y 5.1)",
+  "edicion": "RBT N.5 (junio 2001), Cap. II Anexo",
+  "pendiente_verificar": true,
+  "_nota": "Factor de corrección de la corriente admisible según la temperatura ambiente (°C). PVC = 'V' (Cloruro de Polivinilo); XLPE = 'R' (Polietileno reticulado). Base 25 °C = 1. Si la temperatura no está, se usa la fila siguiente (más conservadora). Al sol: además × 0,9 (num. 3.3.2; la app todavía no lo aplica).",
+  "porAislacion": {
+    "PVC": {
+      "10": 1.15,
+      "15": 1.1,
+      "20": 1.05,
+      "25": 1,
+      "30": 0.94,
+      "35": 0.88,
+      "40": 0.82,
+      "45": 0.75,
+      "50": 0.67,
+      "55": 0.58,
+      "60": 0.47
+    },
+    "XLPE": {
+      "10": 1.11,
+      "15": 1.08,
+      "20": 1.04,
+      "25": 1,
+      "30": 0.96,
+      "35": 0.92,
+      "40": 0.88,
+      "45": 0.84,
+      "50": 0.79,
+      "55": 0.73,
+      "60": 0.68,
+      "65": 0.63,
+      "70": 0.56,
+      "75": 0.48,
+      "80": 0.39
+    }
+  }
+}

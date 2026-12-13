@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "meta": {
+    "nombre": "Proyecto de prueba v2",
+    "fecha": "2026-12-11",
+    "tipoProyecto": "obra_nueva"
+  },
+  "suministro": {
+    "tipo": "monofasico",
+    "tensionFN": 220,
+    "tensionFF": 380,
+    "frecuencia": 50
+  },
+  "tableros": [
+    {
+      "id": "tg-v2",
+      "nombre": "TG",
+      "tipo": "general",
+      "estado": "nuevo",
+      "factorSimultaneidad": 1,
+      "gabinete": { "filas": 2, "modulosPorFila": 18, "montaje": "embutir", "dimMm": null },
+      "rieles": [],
+      "dispositivos": [],
+      "barras": [],
+      "conductores": []
+    }
+  ],
+  "circuitos": [],
+  "planta": {
+    "unidadesDxf": "m",
+    "escalaAMetros": 1,
+    "capas": [],
+    "entidades": [],
+    "simbolos": [],
+    "trazados": []
+  },
+  "config": {
+    "margenLongitudPct": 0,
+    "desperdicioCablePct": 0,
+    "esquemaColoresPunteras": "DIN46228"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_nota": "Paleta para dibujar cables y collares de punteras. Los hex son de pantalla, no normativos. 'secundario' = franja (por ejemplo, verde-amarillo). 'sinDato': color de los cables y punteras cuyo color todavía no está definido.",
+  "colores": {
+    "blanco": { "nombre": "Blanco", "hex": "#f2f2f0" },
+    "celeste": { "nombre": "Celeste", "hex": "#5bb8f0" },
+    "azul": { "nombre": "Azul", "hex": "#1e5bc6" },
+    "rojo": { "nombre": "Rojo", "hex": "#d32f2f" },
+    "negro": { "nombre": "Negro", "hex": "#2a2a2a" },
+    "marron": { "nombre": "Marrón", "hex": "#6d4527" },
+    "gris": { "nombre": "Gris", "hex": "#8f9499" },
+    "amarillo": { "nombre": "Amarillo", "hex": "#f2c200" },
+    "naranja": { "nombre": "Naranja", "hex": "#ef7d00" },
+    "violeta": { "nombre": "Violeta", "hex": "#7b3fb0" },
+    "verde": { "nombre": "Verde", "hex": "#2e9a3e" },
+    "verde_amarillo": { "nombre": "Verde-amarillo", "hex": "#2e9a3e", "secundario": "#f2d200" }
+  },
+  "sinDato": "#e040fb"
+}

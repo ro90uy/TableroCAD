@@ -1,0 +1,31 @@
+{
+  "fuente": "RBT UTE, Cap. II num. 3.2 i (N.5, junio 2001); Norma de Instalaciones de Enlace de BT NO-DYC-RE-0001/03, num. 6.1 y 7.4.2 h",
+  "edicion": "RBT N.5 (2001) / NO-DYC-RE-0001/03 (vigencia 2026-08-13)",
+  "pendiente_verificar": true,
+  "_nota": "Color de aislación por función. Cada valor es la clave de un color de src/data/catalogo/colores.json. 'fases': R = L1, S = L2, T = L3; en monofásico la fase lleva el color de la fase de la red que se toma (Norma de Enlace 7.4.2 h). 'neutro': azul claro (en la paleta, 'celeste'). 'proteccion.PE': verde/amarillo; 'admitidosEnPE': además, transitoriamente, verde (RBT II 3.2 i, nota 1). PEN: el RBT no le da color (UTE no autoriza TN en su red de BT, cap. XXVI 1.8). Los colores de fase son obligatorios hasta el tablero general; después se pueden usar otros (UNIT 965), salvo los de 'prohibidosEnFase' (RBT II 3.2 i, nota 2): 'siempre' y, cuando hay neutro, 'conNeutro'. null = todavía no definido: el cable se dibuja con el color de 'sin dato'.",
+  "fases": {
+    "L1": "rojo",
+    "L2": "blanco",
+    "L3": "marron"
+  },
+  "neutro": "celeste",
+  "proteccion": {
+    "PE": "verde_amarillo",
+    "PEN": null
+  },
+  "admitidosEnPE": [
+    "verde_amarillo",
+    "verde"
+  ],
+  "prohibidosEnFase": {
+    "siempre": [
+      "verde_amarillo",
+      "verde",
+      "amarillo"
+    ],
+    "conNeutro": [
+      "celeste",
+      "azul"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "fuente": "RBT UTE, Cap. VIII num. 5 a) (30 mA en instalaciones domiciliarias); Cap. VI num. 3.2.2 y 4; Cap. XXIII num. 9; Cap. XXVI num. 2",
+  "edicion": "RBT N.5 (2001)",
+  "pendiente_verificar": true,
+  "_nota": "Por tipo de circuito: si requiere protección diferencial (true o false) y con qué IΔn en mA. El RBT exige diferencial en todos los casos (cap. VI num. 4) y, 'en instalaciones domiciliarias', el de 30 mA es obligatorio (cap. VIII num. 5 a). Por eso el IΔn de 30 mA vale solo en los destinos de 'aplicaIdnEnDestinos' (vivienda); para comercio, industria u otros destinos el RBT no fija IΔn: la sensibilidad sale de la resistencia de tierra, R ≤ 50/IΔn en locales secos y R ≤ 24/IΔn en húmedos (cap. VI num. 3.2.2); con 650 mA, R ≤ 37 Ω (cap. VIII). Línea general (ICP → tablero general): no lleva el diferencial del tablero, que va 'después del ICP, en el tablero general' (cap. XXIII num. 9); interpretación, a verificar. Instalaciones existentes sin tierra: alta sensibilidad de 10 mA (zonas húmedas) o 30 mA (secas) (cap. VIII num. 5 a). Carga de vehículos eléctricos: ≤ 30 mA, tipo A o B según el modo (cap. XXX num. 9.4.2). null = dato todavía no cargado.",
+  "porTipo": {
+    "iluminacion": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "tomacorrientes": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "uso_especifico": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "motor": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "alimentador": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "otro": {
+      "requiere": true,
+      "idnMa": 30
+    },
+    "linea_general": {
+      "requiere": false,
+      "idnMa": "no_aplica"
+    }
+  },
+  "aplicaIdnEnDestinos": [
+    "vivienda"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "fuente": "RBT UTE, Cap. II Anexo, num. 5.1 (dentro de conductos) y num. 4 (al aire)",
+  "edicion": "RBT N.5 (junio 2001), Cap. II Anexo",
+  "pendiente_verificar": true,
+  "_nota": "Clave: cantidad de conductores cargados agrupados en el mismo conducto (sin contar el PE ni el neutro de un trifásico con neutro), contando los del propio circuito. Dentro de conductos (num. 5.1): hasta 3 conductores valen las Tablas X y XI tal cual (factor 1); de 4 a 7, × 0,90; más de 7 ('sin_tope'), × 0,70. Al aire, las Tablas VI y VII son para un circuito (2 o 3 cargados); el Anexo no da factores para más (en bandejas, ver Cap. III Tablas I y II, que dependen de la disposición y la cantidad de bandejas).",
+  "porMetodo": {
+    "conducto": {
+      "3": 1,
+      "7": 0.9,
+      "sin_tope": 0.7
+    },
+    "aire_unipolares": {
+      "3": 1
+    },
+    "aire_multipolar": {
+      "3": 1
+    }
+  }
+}

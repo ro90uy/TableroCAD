@@ -1,0 +1,16 @@
+{
+  "fuente": "Decisión de Rodrigo (2026-12-13), no es del RBT: neutro igual a la fase en trifásico. Revisados los 30 capítulos del RBT, ninguno trae la regla del neutro reducido",
+  "edicion": "",
+  "pendiente_verificar": true,
+  "_nota": "Sección del neutro en circuitos trifásicos según la sección de fase S (docs/03 §10; en monofásico el neutro es igual a la fase y no se lee de acá). Mismo formato de tramos y reglas que conductor-proteccion.json. El RBT no fija un neutro reducido: se revisaron los 30 capítulos el 2026-12-13 y la regla probablemente está en la Norma de Instalaciones vieja de UTE. Lo único que trae es que con lámparas de descarga el neutro va igual a la fase (cap. XVII 1.4 a), y en las calderas de electrodos, no menor que el mayor conductor de alimentación (cap. XVIII 1.3). Rodrigo decidió (2026-12-13): neutro igual a la fase en todas las secciones. Es lo más seguro (no hay neutro más fino que la fase, por ejemplo con armónicos) y no es un valor del RBT. Si aparece la regla escrita, se cambian los tramos. null = dato todavía no cargado.",
+  "trifasico": {
+    "tramos": [
+      {
+        "hastaMm2": "sin_tope",
+        "regla": {
+          "tipo": "igual_fase"
+        }
+      }
+    ]
+  }
+}

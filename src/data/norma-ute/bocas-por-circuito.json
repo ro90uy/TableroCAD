@@ -1,0 +1,10 @@
+{
+  "fuente": "RBT UTE, Cap. IX num. 4 (puntos alimentados en salto sobre una sola protección)",
+  "edicion": "RBT N.5 / C IX (junio 2001)",
+  "pendiente_verificar": true,
+  "_nota": "Cantidad máxima de puntos alimentados en salto desde una sola protección (num. 4): 'hasta 5 puntos de luces' y 'hasta 5 tomacorrientes sobre una sola protección, excepto en baño y cocina'. En el baño, hasta 3 tomacorrientes en salto, en el mismo ambiente, fuera del alcance desde la bañera o la ducha e independientes del calentador; en la cocina, hasta 3 si además hay un tomacorriente independiente en conducto de 19 mm. La app cuenta los símbolos de luz y de tomacorriente de cada circuito en la planta (vista final: sin lo que se retira). No sabe en qué ambiente está cada uno, así que verifica solo el límite general. Calefactores en salto: hasta 3 kW en total y sin saltos entre tomacorrientes y calefactores (num. 4; cap. XVIII 2.1); no se verifica porque no hay símbolo de calefactor. En viviendas modestas (cap. VII 4.2 b y c) valen los mismos 5 y 5, y en la cocina hasta 2 tomacorrientes. null = dato todavía no cargado.",
+  "maximoPorProteccion": {
+    "luz": 5,
+    "toma": 5
+  }
+}

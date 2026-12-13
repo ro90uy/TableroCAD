@@ -1,0 +1,10 @@
+{
+  "fuente": "RBT UTE, Cap. II num. 9 a), Tabla I (reparto de cargas)",
+  "edicion": "RBT N.5 (junio 2001), Cap. II",
+  "pendiente_verificar": true,
+  "_nota": "Desequilibrio admitido entre las fases cuando se conectan cargas monofásicas en una instalación trifásica, según la potencia contratada. Cada clave es la potencia contratada en kW hasta la que vale el porcentaje (inclusive); 'sin_tope' es la última fila, abierta. Tabla I: hasta 50 kW, 20 %; más de 50 kW, 15 %. El RBT no dice cómo se calcula el porcentaje: la app usa (carga máxima − carga mínima) / promedio de las tres fases × 100 (docs/03); Rodrigo lo confirmó el 2026-12-12. El num. 9 b) también limita la carga de los aparatos monofásicos (5 kW de uso simultáneo, 6,6 kW comandados en secciones); eso no se verifica todavía. null = dato todavía no cargado.",
+  "admitidoPctPorPotenciaKW": {
+    "50": 20,
+    "sin_tope": 15
+  }
+}

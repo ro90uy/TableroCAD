@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "meta": {
+    "nombre": "Proyecto de prueba v1",
+    "fecha": "2026-12-11",
+    "tipoProyecto": "reforma"
+  },
+  "suministro": {
+    "tipo": "monofasico",
+    "tensionFN": 220,
+    "tensionFF": 380,
+    "frecuencia": 50
+  },
+  "tableros": [],
+  "circuitos": [],
+  "planta": {
+    "unidadesDxf": "m",
+    "escalaAMetros": 1,
+    "capas": [],
+    "entidades": [],
+    "simbolos": [],
+    "trazados": []
+  },
+  "config": {
+    "margenLongitudPct": 0,
+    "desperdicioCablePct": 0,
+    "esquemaColoresPunteras": "DIN46228"
+  }
+}

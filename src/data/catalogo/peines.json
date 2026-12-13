@@ -1,0 +1,13 @@
+{
+  "_nota": "Peines de distribución (docs/04-COMPONENTES.md). 'polos' es la secuencia que se repite módulo a módulo: 1P une todos los módulos; 2P alterna L y N; 3P rota L1, L2, L3; 3P+N rota L1, L2, L3, N. El largo en módulos y la sección equivalente se cargan en cada peine.",
+  "items": [
+    { "id": "peine-1p-pin", "nombre": "Peine 1P tipo pin", "variante": "1P", "polos": ["L"], "diente": "pin" },
+    { "id": "peine-2p-pin", "nombre": "Peine 2P tipo pin", "variante": "2P", "polos": ["L", "N"], "diente": "pin" },
+    { "id": "peine-3p-pin", "nombre": "Peine 3P tipo pin", "variante": "3P", "polos": ["L1", "L2", "L3"], "diente": "pin" },
+    { "id": "peine-3pn-pin", "nombre": "Peine 3P+N tipo pin", "variante": "3P+N", "polos": ["L1", "L2", "L3", "N"], "diente": "pin" },
+    { "id": "peine-1p-horquilla", "nombre": "Peine 1P tipo horquilla", "variante": "1P", "polos": ["L"], "diente": "horquilla" },
+    { "id": "peine-2p-horquilla", "nombre": "Peine 2P tipo horquilla", "variante": "2P", "polos": ["L", "N"], "diente": "horquilla" },
+    { "id": "peine-3p-horquilla", "nombre": "Peine 3P tipo horquilla", "variante": "3P", "polos": ["L1", "L2", "L3"], "diente": "horquilla" },
+    { "id": "peine-3pn-horquilla", "nombre": "Peine 3P+N tipo horquilla", "variante": "3P+N", "polos": ["L1", "L2", "L3", "N"], "diente": "horquilla" }
+  ]
+}

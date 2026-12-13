@@ -1,0 +1,26 @@
+{
+  "fuente": "RBT UTE, Cap. II Anexo, num. 5 (sobrecarga); In y curvas: IEC 60898-1, no están en el RBT (las cargó Rodrigo el 2026-12-12)",
+  "edicion": "RBT N.5 (junio 2001) / IEC 60898-1",
+  "pendiente_verificar": true,
+  "_nota": "corrientesNominalesA y curvas: el RBT no trae una lista de In normalizadas. Rodrigo decidió (2026-12-12) usar los valores de interruptores termomagnéticos según IEC 60898-1: 6, 10, 16, 20, 25, 32, 40, 50 y 63 A, curvas B, C y D. La IEC 60898-1 también tiene 8, 13, 80, 100 y 125 A: no se cargaron (agregarlos acá si hacen falta). sobrecarga: el RBT pide que la protección contra sobrecargas 'se regulará a la corriente admisible del cable' (Anexo II num. 5), o sea In ≤ Iz; no plantea la condición I2 ≤ 1,45 Iz. Se carga como k2 = 1 y factorIz = 1, que en la app equivale a In ≤ Iz. Si la única protección es un fusible, su calibre es el 80 % de Iz (todavía no hay fusibles en el catálogo).",
+  "corrientesNominalesA": [
+    6,
+    10,
+    16,
+    20,
+    25,
+    32,
+    40,
+    50,
+    63
+  ],
+  "curvas": [
+    "B",
+    "C",
+    "D"
+  ],
+  "sobrecarga": {
+    "k2": 1,
+    "factorIz": 1
+  }
+}

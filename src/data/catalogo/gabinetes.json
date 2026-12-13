@@ -1,0 +1,16 @@
+{
+  "_nota": "Gabinetes modulares (docs/04-COMPONENTES.md). Medidas típicas en mm, editables; no son valores normativos. Riel TS35 (35 × 7,5 mm) y paso de 18 mm según docs/04. Altura de fila: docs/04 da 125 a 150 mm según el fabricante. Márgenes y profundidades: valores de arranque para dibujar, a ajustar con el gabinete real.",
+  "items": [
+    {
+      "id": "gabinete-generico",
+      "nombre": "Gabinete modular genérico",
+      "pasoModuloMm": 18,
+      "alturaFilaMm": 125,
+      "margenLateralMm": 30,
+      "margenVerticalMm": 40,
+      "profundidadMm": { "embutir": 95, "exterior": 105 },
+      "riel": { "altoMm": 35, "profMm": 7.5 },
+      "separacionRielFondoMm": 12
+    }
+  ]
+}

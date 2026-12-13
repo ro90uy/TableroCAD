@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Ícono provisorio de TableroCAD: tres aparatos modulares sobre un riel DIN.
+       Regenerar los tamaños con: npx tauri icon src-tauri/icono.svg -->
+  <rect x="48" y="48" width="928" height="928" rx="190" fill="#1f5fae"/>
+  <rect x="120" y="468" width="784" height="88" rx="14" fill="#8fb0dc"/>
+  <g fill="#ffffff">
+    <rect x="196" y="236" width="184" height="552" rx="30"/>
+    <rect x="420" y="236" width="184" height="552" rx="30"/>
+    <rect x="644" y="236" width="184" height="552" rx="30"/>
+  </g>
+  <g fill="#184c8c">
+    <rect x="258" y="372" width="60" height="140" rx="14"/>
+    <rect x="706" y="372" width="60" height="140" rx="14"/>
+  </g>
+  <rect x="482" y="372" width="60" height="140" rx="14" fill="#f2a900"/>
+  <g fill="#c9d3e0">
+    <circle cx="288" cy="300" r="22"/>
+    <circle cx="512" cy="300" r="22"/>
+    <circle cx="736" cy="300" r="22"/>
+    <circle cx="288" cy="724" r="22"/>
+    <circle cx="512" cy="724" r="22"/>
+    <circle cx="736" cy="724" r="22"/>
+  </g>
+</svg>

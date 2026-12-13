@@ -1,0 +1,15 @@
+{
+  "fuente": "RBT UTE, Cap. II Anexo, num. 9 (secciones mínimas por resistencia mecánica); línea general: fila 'líneas repartidoras y derivaciones individuales' (interpretación, decidida por Rodrigo el 2026-12-12); alimentador sin mínimo fijo (decisión de Rodrigo, 2026-12-12)",
+  "edicion": "RBT N.5 (junio 2001), Cap. II Anexo",
+  "pendiente_verificar": true,
+  "_nota": "Sección mínima en mm² por tipo de circuito (\"no_aplica\" = sin mínimo fijo), de la tabla del num. 9: derivaciones para alumbrado 0,75; para otros usos (excepto alumbrado) 1; para un solo tomacorriente 1; para tomacorrientes en salto 1,5; líneas repartidoras y derivaciones individuales 6. Tomacorrientes se tomó 'en salto' (1,5); con un solo tomacorriente bastaría 1. Alimentador (línea entre tableros): \"no_aplica\", sin mínimo fijo: su sección sale de la carga que va a llevar (la demanda del seccional, incluidos los seccionales que cuelgan de él), por corriente y por caída. Lo decidió Rodrigo el 2026-12-12; la tabla del num. 9 no trae esa línea. Línea general (ICP → tablero general): 6 mm², de la fila 'líneas repartidoras y derivaciones individuales'. Interpretación que decidió Rodrigo el 2026-12-12: la línea general es la derivación individual del RBT de 2001 (la Norma de Enlace 7.4.2 g también pide 6 mm² en las derivaciones individuales).",
+  "porTipo": {
+    "iluminacion": 0.75,
+    "tomacorrientes": 1.5,
+    "uso_especifico": 1,
+    "motor": 1,
+    "alimentador": "no_aplica",
+    "otro": 1,
+    "linea_general": 6
+  }
+}

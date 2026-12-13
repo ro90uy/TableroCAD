@@ -1,0 +1,18 @@
+{
+  "_nota": "Color del collar de las punteras tubulares preaisladas por sección en mm² (clave de colores.json). DIN 46228-4 según docs/04-COMPONENTES.md. 2 mm²: agregada a pedido de Rodrigo; su color está sin definir (null = se dibuja con el color de 'sin dato').",
+  "esquemas": {
+    "DIN46228": {
+      "0.5": "blanco",
+      "0.75": "gris",
+      "1": "rojo",
+      "1.5": "negro",
+      "2": null,
+      "2.5": "azul",
+      "4": "gris",
+      "6": "amarillo",
+      "10": "rojo",
+      "16": "azul",
+      "25": "amarillo"
+    }
+  }
+}
