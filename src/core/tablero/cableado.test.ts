@@ -122,7 +122,7 @@ describe('salida a circuito', () => {
         tipoReceptor: null,
         comando: null,
         elementoArranque: '',
-        conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
+        conducto: { material: '', emplazamiento: '' },
       },
     ]);
     expect(tg(p).conductores[0]?.hasta).toEqual({ tipo: 'salida', circuitoId: 'n1' });

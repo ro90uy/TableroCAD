@@ -96,9 +96,18 @@ En monofásico, el neutro es igual a la fase. En trifásico, la regla sale del J
 
 `bocas-por-circuito.json` (RBT cap. IX num. 4): con una sola protección, hasta 5 puntos de luz y hasta 5 tomacorrientes. Se cuentan los símbolos de luz y de tomacorriente que el circuito tiene en la planta, en la vista del cálculo (sin lo que se retira). Si pasan el máximo, el circuito no cumple (`bocas_excedidas`; en un existente, "existente no conforme"). La app no sabe en qué ambiente está cada símbolo, así que no verifica los límites de baño y cocina (3 tomacorrientes) ni los calefactores en salto (3 kW).
 
-### 10 c. Conducto
+### 10 c. Ductos
 
-`conductos.json` (RBT cap. IV num. 1.1, Tablas I a V): cuántos conductores unipolares entran en un conducto según su tipo, su diámetro y la sección. Solo si el circuito tiene tipo de conducto elegido. Se cuentan las fases, el neutro si lleva y el conductor de protección (toda canalización lo lleva: cap. IX 2 d; la línea general no lleva PE), con la sección más gruesa del circuito; si la sección no está en la tabla, la fila siguiente. Resultado: el diámetro mínimo de la tabla («Conducto mínimo»). Si el diámetro cargado no alcanza (o ninguno de la tabla alcanza), el circuito no cumple (`conducto_chico`). Un diámetro que no está en la tabla se toma como el inmediato inferior. No se aplican todavía la reducción por curvas (Tabla VIII), el aumento por tramos de más de 10 m entre cajas, la regla del 40 % ni la coexistencia de circuitos en un mismo caño (Tabla VI).
+Los ductos (caños) llevan uno o más circuitos (`Proyecto.ductos`). Con `conductos.json` (RBT cap. IV num. 1.1, Tablas I a VI) se verifica cada uno, si tiene tipo de conducto:
+
+- **Conductores:** los de todos sus circuitos: fases, neutro si lleva y el de protección (toda canalización lo lleva: cap. IX 2 d; la línea general no lleva PE), cada uno con su sección (si la regla del PE es "sin dato", con la de la fase).
+- **Ocupación** (Tablas I a V, que ya consideran el 40 % de la sección interior): cada conductor ocupa 1/N del conducto, con N = los que entran de su sección en ese diámetro (si la sección no está en la tabla, la fila siguiente); la suma no puede pasar de 1. Con una sola sección da exactamente la tabla. Es una interpretación para secciones distintas, decidida por Rodrigo (2026-12-13).
+- **Circuitos** (Tabla VI): 25 mm, 2; 32 mm, 3; 40 mm, 4; 50 mm, 5. En los diámetros que la tabla no nombra no se limita la cantidad de circuitos, solo la ocupación (Rodrigo, para los de menos de 25 mm; la misma interpretación arriba de 50 mm).
+- **Resultado:** el diámetro mínimo de la tabla y, si el elegido no alcanza, `ducto_lleno` o `ducto_circuitos` (en un ducto existente, "existente no conforme"). Un diámetro que no está en la tabla se toma como el inmediato inferior.
+- **Extremos:** el ducto que lleva la línea general tiene que ir del ICP al tablero general; el que lleva un alimentador, de su tablero al seccional (`ducto_extremos`).
+- **Agrupamiento:** un circuito que pasa por ductos toma el agrupamiento del más lleno (conductores cargados de todos sus circuitos, num. 5.1), en vez del cargado a mano; si su método no es "dentro de conductos", aviso `metodo_ducto`.
+
+No se aplican todavía la reducción por curvas (Tabla VIII: 32 mm, 20 %; 38 mm, 20 %; 50 mm, 25 %) ni el aumento por tramos de más de 10 m entre cajas.
 
 ### 11. Protección diferencial
 
@@ -162,7 +171,7 @@ Todos llevan esta cabecera:
 | `desequilibrio.json` | **Nuevo en la Fase 4**: `admitidoPctPorPotenciaKW`, filas por potencia contratada (kW, inclusive) con `sin_tope` al final |
 | `motores.json` | **Nuevo (2026-12-13)**, RBT cap. XIX: `factorConductorMotorSolo` (1,25; ≥ 1) y `potenciaMaxMonofasicoHP` (5) |
 | `bocas-por-circuito.json` | **Nuevo (2026-12-13)**, RBT cap. IX 4: `maximoPorProteccion: { luz, toma }` (5 y 5) |
-| `conductos.json` | **Nuevo (2026-12-13)**, RBT cap. IV, Tablas I a V: `porTipo[tipo] = { tabla, diametros: [{ mm, texto }], conductores: { "<mm²>": [valor por diámetro] } }` |
+| `conductos.json` | **Nuevo (2026-12-13)**, RBT cap. IV: `porTipo[tipo] = { tabla, diametros: [{ mm, texto }], conductores: { "<mm²>": [valor por diámetro] } }` (Tablas I a V) y `circuitosPorDiametroMm` (Tabla VI) |
 | `colores-conductores.json` | Por función (RBT cap. II 3.2 i y Norma de Enlace 7.4.2 h, a verificar): `fases` R = L1 rojo, S = L2 blanco, T = L3 marrón; `neutro` azul claro (`celeste` en la paleta); `proteccion.PE` verde/amarillo, `PEN` null; `admitidosEnPE` (verde/amarillo y, transitoriamente, verde); `prohibidosEnFase` (`siempre` y `conNeutro`) para los colores elegidos a mano. En monofásico, la fase lleva el color de la fase de la red que toma el suministro (`suministro.fasesMonofasico`) |
 | `protecciones-normalizadas.json` | `corrientesNominalesA` (lista creciente), `curvas` y `sobrecarga: { k2, factorIz }` para la condición de §5 |
 

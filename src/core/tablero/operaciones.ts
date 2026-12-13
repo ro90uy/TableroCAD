@@ -7,6 +7,7 @@ import { itemAparato, paramsPorDefecto } from '../catalogo/catalogo.ts';
 import { crearTablero } from '../model/fabricas.ts';
 import { nuevoId, type GeneradorId } from '../model/ids.ts';
 import type { Circuito, Dispositivo, Estado, Id, MontajeFondo, Proyecto, Tablero } from '../model/tipos.ts';
+import { ductosSinCircuitos, tablerosDeDucto } from './ductos.ts';
 import { motivoNoEntraFondo, primerLugarEnFondo } from './fondo.ts';
 import { coexisten, modulosDe, motivoNoEntra, primerLugarLibre } from './riel.ts';
 
@@ -82,7 +83,12 @@ export function borrarTablero(p: Proyecto, id: Id): ResultadoOperacion {
     }),
     trazados: p.planta.trazados.filter((tr) => !borrados.has(tr.circuitoId)),
   };
-  return ok({ ...p, tableros, circuitos, planta }, [id]);
+  // Los ductos que llegaban al tablero se van con él; los demás, sin sus circuitos.
+  const ductos = ductosSinCircuitos(
+    p.ductos.filter((d) => !tablerosDeDucto(d).includes(id)),
+    borrados,
+  );
+  return ok({ ...p, tableros, circuitos, ductos, planta }, [id]);
 }
 
 /** Margen de subidas y bajadas sobre lo medido en la planta, y desperdicio de cable (%, de 0 a 100). */

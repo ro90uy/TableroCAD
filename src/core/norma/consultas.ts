@@ -14,6 +14,7 @@ import {
   type Limite,
   type NormaUte,
   type ReglaSeccion,
+  type TablaConducto,
   type TramoRegla,
 } from './tipos.ts';
 
@@ -249,47 +250,24 @@ export function maximoBocas(n: NormaUte, tipo: 'luz' | 'toma'): Dato<number> {
   return v === null ? sinDato(`${archivo}: máximo de ${que} por protección`) : valor(v, fuente(archivo, n.bocasPorCircuito));
 }
 
-export interface ConductoParaConductores {
-  /** Nombre de la tabla del cap. IV. */
-  tabla: string;
-  /** Menor diámetro de la tabla donde entran; null si no entran en ninguno. */
-  minimo: { mm: number; texto: string } | null;
-  /** El diámetro de la tabla que se toma para el elegido (el inmediato inferior si no está) y cuántos entran; null sin diámetro elegido. */
-  elegido: { mm: number; texto: string; caben: number } | null;
+/** Tabla del cap. IV de un tipo de conducto (Tablas I a V). */
+export function tablaConducto(n: NormaUte, tipo: TipoConducto): Dato<TablaConducto> {
+  const t = n.conductos.porTipo[tipo];
+  const archivo = ARCHIVOS_NORMA.conductos;
+  return t ? valor(t, fuente(archivo, n.conductos)) : sinDato(`${archivo}: tabla del conducto ${tipo.replace('_', ' ')}`);
 }
 
 /**
- * Conducto para los conductores de un circuito (RBT cap. IV, Tablas I a V).
- * Si la sección no está en la tabla, se usa la fila siguiente (más gruesa); si
- * el diámetro elegido no está, el inmediato inferior de la tabla.
+ * Cantidad máxima de circuitos en un conducto de ese diámetro (Tabla VI). Los
+ * diámetros que la tabla no nombra no tienen límite (valor null): solo cuenta
+ * la ocupación (decisión de Rodrigo, en conductos.json).
  */
-export function conductoParaConductores(
-  n: NormaUte,
-  tipo: TipoConducto,
-  seccion: number,
-  cantidad: number,
-  diametroMm: number | null,
-): Dato<ConductoParaConductores> {
+export function circuitosPorConducto(n: NormaUte, diametroMm: number): Dato<number | null> {
   const archivo = ARCHIVOS_NORMA.conductos;
-  const t = n.conductos.porTipo[tipo];
-  if (!t) return sinDato(`${archivo}: tabla del conducto ${tipo.replace('_', ' ')}`);
-  const fila = t.conductores.find((f) => f.seccion >= seccion - 1e-9);
-  if (!fila) return sinDato(`${archivo}: conductores de ${seccionTxt(seccion)} en la ${t.tabla}`);
-  if (fila.valores.some((v) => v === null)) return sinDato(`${archivo}: fila de ${seccionTxt(fila.seccion)} de la ${t.tabla}`);
-  const valores = fila.valores as number[];
-  const iMin = valores.findIndex((v) => v >= cantidad);
-  const minimo = iMin >= 0 ? (t.diametros[iMin] ?? null) : null;
-  let elegido: ConductoParaConductores['elegido'] = null;
-  if (diametroMm !== null) {
-    let i = -1;
-    t.diametros.forEach((d, k) => {
-      if (d.mm <= diametroMm + 1e-9) i = k;
-    });
-    const d = t.diametros[i];
-    elegido = d ? { ...d, caben: valores[i] ?? 0 } : { mm: diametroMm, texto: `${fmt(diametroMm)} mm`, caben: 0 };
-  }
-  const nota = fila.seccion !== seccion ? `fila de ${seccionTxt(fila.seccion)} (la siguiente de la tabla)` : undefined;
-  return valor({ tabla: t.tabla, minimo, elegido }, fuente(archivo, n.conductos), nota);
+  const fila = n.conductos.circuitosPorDiametroMm.find((f) => Math.abs(f.clave - diametroMm) < 1e-9);
+  if (!fila) return valor(null, fuente(archivo, n.conductos), 'diámetro que la Tabla VI no nombra: sin límite de circuitos');
+  if (fila.valor === null) return sinDato(`${archivo}: circuitos por conducto de ${fmt(diametroMm)} mm`);
+  return valor(fila.valor, fuente(archivo, n.conductos));
 }
 
 export function condicionSobrecarga(n: NormaUte): Dato<{ k2: number; factorIz: number }> {

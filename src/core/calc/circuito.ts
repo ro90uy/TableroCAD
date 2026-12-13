@@ -9,7 +9,6 @@
 import type { Circuito, Estado, Suministro } from '../model/tipos.ts';
 import {
   condicionSobrecarga,
-  conductoParaConductores,
   corrientesNominales,
   diferencialRequerido,
   factorAgrupamiento,
@@ -53,6 +52,11 @@ export interface EntradaCircuito {
   instalacion: ContextoInstalacion;
   /** Símbolos de luz y de tomacorriente del circuito en la planta (vista del cálculo), si hay planta. */
   bocas?: { luz: number; toma: number };
+  /**
+   * Agrupamiento que sale de los ductos por donde pasa el circuito (conductores
+   * cargados del ducto más lleno); si no pasa por ninguno, vale el cargado a mano.
+   */
+  agrupamiento?: { valor: number; detalle: string };
 }
 
 interface ErrorCalculo {
@@ -124,7 +128,6 @@ export function resultadoBase(c: Circuito): ResultadoCircuito {
     duAcumuladaPct: null,
     seccionPE: null,
     seccionNeutro: null,
-    conductoMinimo: null,
     diferencial: null,
     estado: 'ok',
     avisos: [],
@@ -375,10 +378,15 @@ export function calcularCircuito(e: EntradaCircuito, n: NormaUte): ResultadoCirc
     aislacion !== null && c.tempAmbienteC !== null
       ? factorTemperatura(n, aislacion, c.tempAmbienteC)
       : sinDato(...(aislacion === null ? [falta('aislación')] : []), ...(c.tempAmbienteC === null ? [falta('temperatura ambiente')] : []));
+  // Agrupamiento: el de los ductos por donde pasa el circuito o, si no pasa por ninguno, el cargado a mano.
+  const agrupamiento = e.agrupamiento?.valor ?? c.agrupamiento;
+  if (e.agrupamiento && metodo !== null && metodo !== 'conducto') {
+    reg.aviso('advertencia', 'metodo_ducto', `El circuito pasa por un ducto (${e.agrupamiento.detalle.replace(/^del /, '')}): el método de instalación tendría que ser dentro de conductos.`);
+  }
   const fa: Dato<number> =
-    metodo !== null && c.agrupamiento !== null
-      ? factorAgrupamiento(n, metodo, c.agrupamiento)
-      : sinDato(...(metodo === null ? [falta('método de instalación')] : []), ...(c.agrupamiento === null ? [falta('agrupamiento')] : []));
+    metodo !== null && agrupamiento !== null
+      ? factorAgrupamiento(n, metodo, agrupamiento)
+      : sinDato(...(metodo === null ? [falta('método de instalación')] : []), ...(agrupamiento === null ? [falta('agrupamiento')] : []));
   const sobrecarga = condicionSobrecarga(n);
   [secciones, ft, fa, sobrecarga].forEach((x) => reg.registrar(x));
 
@@ -563,7 +571,7 @@ export function calcularCircuito(e: EntradaCircuito, n: NormaUte): ResultadoCirc
       r.iz = iz.valor;
       reg.paso({ regla: 'Iz tabla', valor: izTabla.valor, unidad: 'A', fuente: izTabla.fuente, detalle: `método "${metodo}", ${aislacion}, ${cargados} conductores cargados, ${fmt(s)} mm²` });
       reg.paso({ regla: 'Ft', valor: ft.valor, fuente: ft.fuente, detalle: ft.nota ?? `${fmt(c.tempAmbienteC ?? 0)} °C` });
-      reg.paso({ regla: 'Fa', valor: fa.valor, fuente: fa.fuente, detalle: fa.nota ?? `${c.agrupamiento ?? '?'} conductor(es) cargado(s) agrupado(s)` });
+      reg.paso({ regla: 'Fa', valor: fa.valor, fuente: fa.fuente, detalle: `${fa.nota ?? `${agrupamiento ?? '?'} conductor(es) cargado(s) agrupado(s)`}${e.agrupamiento ? `; ${e.agrupamiento.detalle}` : ''}` });
       reg.paso({ regla: 'Iz corregida', valor: iz.valor, unidad: 'A', fuente: `${METODO} §4`, detalle: 'Iz tabla × Ft × Fa' });
     } else {
       reg.registrar(iz);
@@ -624,35 +632,6 @@ export function calcularCircuito(e: EntradaCircuito, n: NormaUte): ResultadoCirc
       if (ne.tipo === 'valor') {
         r.seccionNeutro = aplicarRegla(ne.valor, s, secciones.tipo === 'valor' ? secciones.valor : null);
         reg.paso({ regla: 'N', valor: r.seccionNeutro, unidad: 'mm²', fuente: ne.fuente, detalle: `${ne.nota ?? ''}: ${describirRegla(ne.valor)}` });
-      }
-    }
-
-    // 10 b. Conducto (RBT cap. IV, Tablas I a V): tienen que entrar las fases,
-    // el neutro si lleva y el de protección (toda canalización lo lleva, cap. IX 2 d).
-    if (c.conducto.tipo !== null) {
-      const cantidad = c.fases.length + (r.seccionNeutro !== null ? 1 : 0) + (c.tipo === 'linea_general' ? 0 : 1);
-      const sMax = Math.max(s, r.seccionNeutro ?? 0, r.seccionPE ?? 0);
-      const co = conductoParaConductores(n, c.conducto.tipo, sMax, cantidad, c.conducto.diametroMm);
-      reg.registrar(co);
-      if (co.tipo === 'valor') {
-        const { tabla, minimo, elegido } = co.valor;
-        r.conductoMinimo = minimo;
-        reg.paso({
-          regla: 'Conducto mínimo',
-          valor: minimo ? minimo.texto : 'ninguno de la tabla',
-          fuente: co.fuente,
-          detalle: `${cantidad} conductores de ${fmt(sMax)} mm² (${tabla})${co.nota ? `; ${co.nota}` : ''}`,
-        });
-        if (!minimo) {
-          reg.registrar(noCumple('conducto_chico', `Ningún conducto de la ${tabla} alcanza para ${cantidad} conductores de ${fmt(sMax)} mm².`));
-        } else if (elegido && elegido.caben < cantidad) {
-          reg.registrar(
-            noCumple(
-              'conducto_chico',
-              `En un conducto de ${elegido.texto} entran ${elegido.caben} conductores de ${fmt(sMax)} mm² y el circuito lleva ${cantidad}: hace falta uno de ${minimo.texto} como mínimo (RBT cap. IV).`,
-            ),
-          );
-        }
       }
     }
   }

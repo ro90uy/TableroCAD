@@ -20,15 +20,25 @@ import { CATALOGO, colorPuntera, itemGabinete, itemPeine } from '../catalogo/cat
 import { colocacion, geometriaGabinete, puntoColocado } from '../catalogo/gabinete.ts';
 import type { Catalogo } from '../catalogo/tipos.ts';
 import { filtrarProyecto } from '../model/filtroVista.ts';
-import type { Circuito, Conductor, Dispositivo, Estado, ExtremoConductor, Funcion, Id, Proyecto, Tablero, TipoTerminal } from '../model/tipos.ts';
+import type { Circuito, Conductor, Dispositivo, Estado, ExtremoConductor, Funcion, Id, Proyecto, Tablero, TipoConducto, TipoTerminal } from '../model/tipos.ts';
 import { colorPorFuncion, type ContextoColor } from '../norma/consultas.ts';
 import { fmt } from '../norma/dato.ts';
 import type { NormaUte } from '../norma/tipos.ts';
 import { medirCircuito } from '../planta/longitud.ts';
 import { NOMBRE_SIMBOLO } from '../planta/simbolos.ts';
 import { colorDeConductor, contextoDeTablero } from '../tablero/cableado.ts';
+import { tableroDeDucto } from '../tablero/ductos.ts';
 
-export type CategoriaMaterial = 'gabinetes' | 'aparatos' | 'borneras' | 'peines' | 'cableado_tablero' | 'cables_circuitos' | 'terminales' | 'bocas';
+/** Tipo de conducto en la lista de materiales. */
+const NOMBRE_CONDUCTO: Record<TipoConducto, string> = {
+  aislante_liviano: 'aislante liviano (PVC)',
+  aislante_mediano: 'aislante mediano (PVC)',
+  aislante_pesado: 'aislante pesado (PVC)',
+  metalico_liviano: 'metálico liviano',
+  metalico_pesado: 'metálico pesado',
+};
+
+export type CategoriaMaterial = 'gabinetes' | 'aparatos' | 'borneras' | 'peines' | 'cableado_tablero' | 'cables_circuitos' | 'canalizaciones' | 'terminales' | 'bocas';
 
 export const NOMBRE_CATEGORIA: Record<CategoriaMaterial, string> = {
   gabinetes: 'Gabinetes',
@@ -37,10 +47,11 @@ export const NOMBRE_CATEGORIA: Record<CategoriaMaterial, string> = {
   peines: 'Peines',
   cableado_tablero: 'Cableado del tablero (estimado)',
   cables_circuitos: 'Cables de los circuitos',
+  canalizaciones: 'Canalizaciones (ductos)',
   terminales: 'Terminales',
   bocas: 'Bocas de la instalación',
 };
-const ORDEN: readonly CategoriaMaterial[] = ['gabinetes', 'aparatos', 'borneras', 'peines', 'cableado_tablero', 'cables_circuitos', 'terminales', 'bocas'];
+const ORDEN: readonly CategoriaMaterial[] = ['gabinetes', 'aparatos', 'borneras', 'peines', 'cableado_tablero', 'cables_circuitos', 'canalizaciones', 'terminales', 'bocas'];
 
 export interface FilaMaterial {
   categoria: CategoriaMaterial;
@@ -241,6 +252,19 @@ export function listaMateriales(p: Proyecto, res: ResultadoProyecto | null, norm
       const seccion = x.seccion === null ? 'sección sin dato' : mm2(x.seccion);
       acc.sumar('cables_circuitos', `Conductor unipolar de cobre, ${aislacion}, ${seccion}, ${nombreColor(clave)}`, 'm', c.tableroId, largo * desperdicio);
     }
+  }
+
+  // Ductos: por tipo y diámetro, con su largo (y el desperdicio, como los cables).
+  for (const d of p.ductos) {
+    if (!es(d)) continue;
+    if (d.largoM === null) {
+      faltan.push(`Largo del ducto ${d.nombre}: no está cargado`);
+      continue;
+    }
+    const tabla = d.tipo && norma ? norma.conductos.porTipo[d.tipo] : null;
+    const dm = tabla?.diametros.find((x) => x.mm === d.diametroMm);
+    const diametro = dm ? (dm.texto.endsWith('mm') ? `Ø ${dm.texto}` : dm.texto) : d.diametroMm !== null ? `Ø ${fmt(d.diametroMm)} mm` : 'diámetro sin elegir';
+    acc.sumar('canalizaciones', `Caño ${d.tipo ? NOMBRE_CONDUCTO[d.tipo] : '(tipo sin elegir)'}, ${diametro}`, 'm', tableroDeDucto(d) ?? '', d.largoM * desperdicio);
   }
 
   // Bocas de la planta (los símbolos de tablero no: el gabinete ya está contado).

@@ -80,8 +80,43 @@ export interface Proyecto {
   /** 1 general + 0..n seccionales. */
   tableros: Tablero[];
   circuitos: Circuito[];
+  /** Ductos (caños) con los circuitos que pasan por cada uno. */
+  ductos: Ducto[];
   planta: Planta;
   config: ConfigProyecto;
+}
+
+/** Por dónde entra un ducto al gabinete del tablero. */
+export type EntradaDucto = 'superior' | 'inferior' | 'izquierda' | 'derecha';
+
+/**
+ * Punta de un ducto: el ICP (el medidor de UTE, donde arranca la línea
+ * general), un tablero (y por dónde entra al gabinete) o la instalación (hacia
+ * las bocas de los circuitos).
+ */
+export type ExtremoDucto = { tipo: 'icp' } | { tipo: 'tablero'; tableroId: Id; entrada: EntradaDucto | null } | { tipo: 'instalacion' };
+
+/**
+ * Ducto (caño) por el que pasan uno o más circuitos. Con su tipo y su diámetro
+ * se verifica la ocupación (RBT cap. IV) y sale el agrupamiento de los
+ * circuitos que lleva. El que lleva la línea general va del ICP al tablero
+ * general; el que lleva un alimentador, del tablero de origen al seccional.
+ */
+export interface Ducto {
+  id: Id;
+  /** "D1", "D2"… o lo que se escriba. */
+  nombre: string;
+  estado: Estado;
+  desde: ExtremoDucto;
+  hasta: ExtremoDucto;
+  /** Tabla del cap. IV que le corresponde; null = sin elegir (no se verifica la ocupación). */
+  tipo: TipoConducto | null;
+  /** Diámetro nominal en mm (los metálicos, con la equivalencia del RBT: 3/4" = 20 mm). */
+  diametroMm: number | null;
+  /** Largo en m, para la lista de materiales; null = sin cargar. */
+  largoM: number | null;
+  /** Circuitos que pasan por el ducto. */
+  circuitoIds: Id[];
 }
 
 export interface Tablero {
@@ -214,14 +249,14 @@ export type TipoReceptor = 'resistivo' | 'inductivo' | 'capacitivo';
 /** Tipo de conducto de las Tablas I a V del RBT, cap. IV (cuántos conductores entran según el diámetro). */
 export type TipoConducto = 'aislante_liviano' | 'aislante_mediano' | 'aislante_pesado' | 'metalico_liviano' | 'metalico_pesado';
 
-/** Conducto del circuito (RBT cap. XXIV 8.4 a): material, emplazamiento y dimensión. Texto vacío = sin cargar. */
+/**
+ * Conducto del circuito para la planilla (RBT cap. XXIV 8.4 a): material y
+ * emplazamiento. El tipo y el diámetro están en los ductos por donde pasa el
+ * circuito (Proyecto.ductos). Texto vacío = sin cargar.
+ */
 export interface Conducto {
   material: string;
   emplazamiento: string;
-  /** Diámetro en mm (los metálicos, con la equivalencia del RBT: 3/4" = 20 mm). */
-  diametroMm: number | null;
-  /** Tabla del cap. IV que le corresponde; null = sin elegir (no se verifica). */
-  tipo: TipoConducto | null;
 }
 
 export interface Circuito {

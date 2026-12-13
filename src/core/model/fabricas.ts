@@ -132,7 +132,7 @@ export function circuitoVacio(id: Id, nombre: string, tipo: TipoCircuito, tabler
     tipoReceptor: null,
     comando: null,
     elementoArranque: '',
-    conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
+    conducto: { material: '', emplazamiento: '' },
   };
 }
 
@@ -165,6 +165,7 @@ export function crearProyectoVacio(opciones: OpcionesProyectoNuevo): Proyecto {
     suministro,
     tableros: [general],
     circuitos: [circuitoLineaGeneral(generarId(), general, suministro)],
+    ductos: [],
     planta: {
       unidadesDxf: 'm',
       escalaAMetros: 1,

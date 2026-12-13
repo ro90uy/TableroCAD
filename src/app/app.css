@@ -1818,3 +1818,75 @@ body.arrastrando * {
   font-size: 11.5px;
   color: var(--texto-suave);
 }
+
+/* ---- Ductos (pestaña de circuitos) ---- */
+
+.ductos {
+  margin-top: 14px;
+}
+
+.ductos h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.ducto {
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+
+.ducto.fila-retirar {
+  border-color: #e0a8a4;
+}
+
+.ducto-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 4px;
+}
+
+.ducto-extremo {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ducto-etiqueta {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.ducto-resumen {
+  flex: 1 1 200px;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.ducto-circuitos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  border: none;
+  margin: 2px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.ducto-circuitos legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
+  color: var(--texto-suave);
+}
+
+.ducto-circuito {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+

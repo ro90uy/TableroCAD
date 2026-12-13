@@ -28,7 +28,12 @@ export type CodigoAviso =
   | 'desequilibrio_excedido'
   | 'bocas_excedidas'
   | 'motor_monofasico_potencia'
-  | 'conducto_chico'
+  | 'ducto_lleno'
+  | 'ducto_circuitos'
+  | 'ducto_extremos'
+  | 'ducto_vacio'
+  | 'ducto_sin_tipo'
+  | 'metodo_ducto'
   | 'sin_dato';
 
 export interface Aviso {
@@ -73,8 +78,6 @@ export interface ResultadoCircuito {
   duAcumuladaPct: number | null;
   seccionPE: number | null;
   seccionNeutro: number | null;
-  /** Diámetro mínimo del conducto elegido (RBT cap. IV), si el circuito tiene tipo de conducto. */
-  conductoMinimo: { mm: number; texto: string } | null;
   diferencial: { requiere: boolean; idnMa: number | null } | null;
   estado: EstadoCalculo;
   avisos: Aviso[];
@@ -115,11 +118,31 @@ export interface ResultadoTablero {
   estado: EstadoCalculo;
 }
 
+/** Resultado de un ducto (RBT cap. IV), en core/calc/ductos.ts. */
+export interface ResultadoDucto {
+  ductoId: Id;
+  estadoElemento: Estado;
+  /** Conductores que lleva, por sección (mm²): fases, neutros y de protección de sus circuitos. */
+  conductores: { seccion: number; cantidad: number }[];
+  circuitos: number;
+  /** Conductores cargados de sus circuitos (el agrupamiento que les da). */
+  cargados: number;
+  /** Ocupación del diámetro elegido respecto de lo que admite la tabla (1 = lleno); null sin tipo, diámetro o datos. */
+  ocupacion: number | null;
+  /** Circuitos que admite el diámetro elegido (Tabla VI); null = sin límite o sin diámetro. */
+  maxCircuitos: number | null;
+  /** Menor diámetro de la tabla donde entran sus conductores y sus circuitos. */
+  minimo: { mm: number; texto: string } | null;
+  estado: EstadoCalculo;
+  avisos: Aviso[];
+}
+
 export interface ResultadoProyecto {
   filtro: FiltroVista;
   /** Circuito de la línea general (ICP → tablero general) de esta vista, si está. */
   lineaGeneralId: Id | null;
   circuitos: Record<Id, ResultadoCircuito>;
   tableros: Record<Id, ResultadoTablero>;
+  ductos: Record<Id, ResultadoDucto>;
   problemas: ProblemaModelo[];
 }

@@ -21,6 +21,7 @@ import { medirPlanta, type MedidaTrazado } from '../planta/longitud.ts';
 import { construirArbol, type ArbolDistribucion } from '../topologia/distribucion.ts';
 import { inDeDispositivo, interruptorGeneral, proteccionesAsignadas, type ProteccionAsignada } from '../topologia/protecciones.ts';
 import { balancearFases, FASES, type CargaMonofasica } from './balance.ts';
+import { agrupamientoPorDuctos, calcularDuctos } from './ductos.ts';
 import {
   agregarAviso,
   calcularCircuito,
@@ -165,6 +166,8 @@ export function calcularProyecto(p: Proyecto, n: NormaUte, opciones: OpcionesCal
     circuitosDe.set(c.tableroId, [...(circuitosDe.get(c.tableroId) ?? []), c]);
   }
   const protecciones = proteccionesAsignadas(v);
+  // Agrupamiento de los circuitos que pasan por ductos (el del ducto más lleno).
+  const agrupamientos = agrupamientoPorDuctos(v);
   // Puntos de luz y tomacorrientes de cada circuito en la planta de esta vista (RBT cap. IX 4).
   const bocas = new Map<Id, { luz: number; toma: number }>();
   for (const sim of v.planta.simbolos) {
@@ -248,6 +251,7 @@ export function calcularProyecto(p: Proyecto, n: NormaUte, opciones: OpcionesCal
           proteccion: icp !== null ? { inA: icp, descripcion: 'ICP (In cargada en los datos del suministro)' } : null,
           duAguasArriba: valor(0, 'origen de la instalación (salida del ICP)'),
           instalacion,
+          agrupamiento: agrupamientos.get(lineaGeneral.id),
         },
         n,
       );
@@ -319,6 +323,7 @@ export function calcularProyecto(p: Proyecto, n: NormaUte, opciones: OpcionesCal
           duAguasArriba: arriba,
           instalacion,
           bocas: bocas.get(c.id),
+          agrupamiento: agrupamientos.get(c.id),
         },
         n,
       );
@@ -425,5 +430,5 @@ export function calcularProyecto(p: Proyecto, n: NormaUte, opciones: OpcionesCal
     };
   }
 
-  return { filtro, lineaGeneralId: lineaGeneral?.id ?? null, circuitos, tableros: resumen, problemas };
+  return { filtro, lineaGeneralId: lineaGeneral?.id ?? null, circuitos, tableros: resumen, ductos: calcularDuctos(v, circuitos, n), problemas };
 }

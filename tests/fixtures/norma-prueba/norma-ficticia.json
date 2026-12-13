@@ -297,6 +297,10 @@
     "fuente": "FICTICIO (tests)",
     "edicion": "prueba",
     "pendiente_verificar": false,
+    "circuitosPorDiametroMm": {
+      "20": 2,
+      "25": 3
+    },
     "porTipo": {
       "aislante_liviano": {
         "tabla": "Tabla ficticia A",

@@ -210,9 +210,33 @@ function revisarCircuito(r: Revision, valor: unknown, ruta: string): void {
   if (co) {
     r.texto(co['material'], `${ruta}.conducto.material`);
     r.texto(co['emplazamiento'], `${ruta}.conducto.emplazamiento`);
-    r.numeroONull(co['diametroMm'], `${ruta}.conducto.diametroMm`);
-    if (co['tipo'] !== null) r.opcion(co['tipo'], `${ruta}.conducto.tipo`, TIPOS_CONDUCTO);
   }
+}
+
+/** Punta de un ducto (esquema v13). */
+function revisarExtremoDucto(r: Revision, valor: unknown, ruta: string): void {
+  const e = r.objeto(valor, ruta);
+  if (!e) return;
+  if (e['tipo'] === 'tablero') {
+    r.texto(e['tableroId'], `${ruta}.tableroId`);
+    r.opcion(e['entrada'], `${ruta}.entrada`, [null, 'superior', 'inferior', 'izquierda', 'derecha']);
+  } else if (e['tipo'] !== 'icp' && e['tipo'] !== 'instalacion') {
+    r.agregar(`${ruta}.tipo`, 'tiene que ser "icp", "tablero" o "instalacion"');
+  }
+}
+
+function revisarDucto(r: Revision, valor: unknown, ruta: string): void {
+  const d = r.objeto(valor, ruta);
+  if (!d) return;
+  r.texto(d['id'], `${ruta}.id`);
+  r.texto(d['nombre'], `${ruta}.nombre`);
+  r.estado(d, ruta);
+  revisarExtremoDucto(r, d['desde'], `${ruta}.desde`);
+  revisarExtremoDucto(r, d['hasta'], `${ruta}.hasta`);
+  if (d['tipo'] !== null) r.opcion(d['tipo'], `${ruta}.tipo`, TIPOS_CONDUCTO);
+  r.numeroONull(d['diametroMm'], `${ruta}.diametroMm`);
+  r.numeroONull(d['largoM'], `${ruta}.largoM`);
+  r.lista(d['circuitoIds'], `${ruta}.circuitoIds`).forEach((x, i) => r.texto(x, `${ruta}.circuitoIds[${i}]`));
 }
 
 function revisarPunto(r: Revision, v: unknown, ruta: string): void {
@@ -351,6 +375,7 @@ export function validarProyecto(datos: Objeto): Proyecto {
 
   r.lista(datos['tableros'], 'tableros').forEach((t, i) => revisarTablero(r, t, `tableros[${i}]`));
   r.lista(datos['circuitos'], 'circuitos').forEach((c, i) => revisarCircuito(r, c, `circuitos[${i}]`));
+  r.lista(datos['ductos'], 'ductos').forEach((d, i) => revisarDucto(r, d, `ductos[${i}]`));
   revisarPlanta(r, datos['planta']);
 
   const config = r.objeto(datos['config'], 'config');

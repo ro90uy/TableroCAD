@@ -21,6 +21,7 @@ import { editarCircuito, elegirProteccion, estadoCircuito, moverCircuito, nuevoC
 import type { Asociaciones } from './calculo.ts';
 import { CampoAlimentacion } from './CamposInstalacion.tsx';
 import { InsigniaResultado } from './InsigniaResultado.tsx';
+import { PanelDuctos } from './PanelDuctos.tsx';
 
 const OPCIONES_ESTADO = ESTADOS.map((e) => ({ valor: e, texto: ESTADO_CORTO[e] }));
 const SISTEMA: Record<NonNullable<ResultadoTablero['sistema']>, string> = {
@@ -51,6 +52,15 @@ export function SeccionTablero({ p, t, res, aso, seleccionado, onSeleccionar }: 
     ...orden.map((id) => porId.get(id)).filter((c): c is Circuito => c !== undefined),
     ...p.circuitos.filter((c) => c.tableroId === t.id && c.tipo !== 'linea_general' && !orden.includes(c.id)),
   ];
+  // Números de los circuitos para los ductos: C1, C2… en este tablero; "TS1-C2" en los otros.
+  const numeros = new Map<Id, string>();
+  for (const tt of p.tableros) {
+    const ord = aso.orden.get(tt.id) ?? [];
+    const todos = [...ord, ...p.circuitos.filter((c) => c.tableroId === tt.id && c.tipo !== 'linea_general' && !ord.includes(c.id)).map((c) => c.id)];
+    todos.forEach((id, i) => numeros.set(id, tt.id === t.id ? `C${i + 1}` : `${tt.nombre}-C${i + 1}`));
+    const lg = p.circuitos.find((c) => c.tipo === 'linea_general' && c.tableroId === tt.id);
+    if (lg) numeros.set(lg.id, 'LG');
+  }
   const fasesOpciones = opcionesFases(fasesDeTablero(p, t), p.suministro.esquemaTierra === 'IT');
   const salidas = t.dispositivos
     .filter((d) => TIPOS_PROTECCION.includes(CATALOGO.aparatos.get(d.catalogoId)?.tipo ?? 'bornera_n'))
@@ -197,6 +207,7 @@ export function SeccionTablero({ p, t, res, aso, seleccionado, onSeleccionar }: 
         )}
         {circuitos.length === 0 && <span className="panel-ayuda">Sin circuitos. También se crean desde el 3D, con una salida a circuito.</span>}
       </div>
+      <PanelDuctos p={p} t={t} res={res} numeros={numeros} />
     </section>
   );
 }

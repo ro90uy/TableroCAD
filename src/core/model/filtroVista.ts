@@ -66,6 +66,10 @@ export function filtrarProyecto(p: Proyecto, filtro: FiltroVista): Proyecto {
     ...p,
     tableros: tablerosVisibles.map((t) => filtrarTablero(t, filtro, idsCircuitos)),
     circuitos,
+    // Los ductos de la vista llevan solo los circuitos de la vista.
+    ductos: p.ductos
+      .filter((d) => estadoVisible(d.estado, filtro))
+      .map((d) => (d.circuitoIds.every((id) => idsCircuitos.has(id)) ? d : { ...d, circuitoIds: d.circuitoIds.filter((id) => idsCircuitos.has(id)) })),
     planta: {
       ...p.planta,
       simbolos: p.planta.simbolos

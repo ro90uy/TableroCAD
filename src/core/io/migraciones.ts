@@ -224,6 +224,49 @@ export function migrarV11aV12(datos: Record<string, unknown>): Record<string, un
   };
 }
 
+/**
+ * v12 → v13: aparecen los ductos (`Proyecto.ductos`). El tipo y el diámetro
+ * del conducto de cada circuito pasan a un ducto propio (D1, D2… en el orden
+ * de los circuitos), con su mismo estado: la línea general va del ICP a su
+ * tablero; un alimentador, de su tablero al seccional; los demás, de su
+ * tablero a la instalación. El conducto del circuito queda con material y
+ * emplazamiento. Congelada.
+ */
+export function migrarV12aV13(datos: Record<string, unknown>): Record<string, unknown> {
+  const circuitos = Array.isArray(datos['circuitos']) ? (datos['circuitos'] as unknown[]) : [];
+  const ductos: Record<string, unknown>[] = [];
+  const nuevos = circuitos.map((c) => {
+    if (typeof c !== 'object' || c === null) return c;
+    const circ = c as Record<string, unknown>;
+    const co = circ['conducto'];
+    if (typeof co !== 'object' || co === null) return c;
+    const { tipo, diametroMm, ...resto } = co as Record<string, unknown>;
+    if ((tipo !== null && tipo !== undefined) || (diametroMm !== null && diametroMm !== undefined)) {
+      const tablero = { tipo: 'tablero', tableroId: circ['tableroId'], entrada: null };
+      const desde = circ['tipo'] === 'linea_general' ? { tipo: 'icp' } : tablero;
+      const hasta =
+        circ['tipo'] === 'linea_general'
+          ? tablero
+          : circ['tipo'] === 'alimentador' && typeof circ['alimentaTableroId'] === 'string'
+            ? { tipo: 'tablero', tableroId: circ['alimentaTableroId'], entrada: null }
+            : { tipo: 'instalacion' };
+      ductos.push({
+        id: `ducto-${String(circ['id'])}`,
+        nombre: `D${ductos.length + 1}`,
+        estado: circ['estado'],
+        desde,
+        hasta,
+        tipo: tipo ?? null,
+        diametroMm: diametroMm ?? null,
+        largoM: null,
+        circuitoIds: [circ['id']],
+      });
+    }
+    return { ...circ, conducto: resto };
+  });
+  return { ...datos, circuitos: nuevos, ductos };
+}
+
 /** MIGRACIONES[n] lleva un archivo de la versión n a la n + 1. */
 export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   1: migrarV1aV2,
@@ -237,6 +280,7 @@ export const MIGRACIONES: Readonly<Record<number, Migracion>> = {
   9: migrarV9aV10,
   10: migrarV10aV11,
   11: migrarV11aV12,
+  12: migrarV12aV13,
 };
 
 /**

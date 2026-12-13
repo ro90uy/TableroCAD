@@ -28,10 +28,13 @@
  * - 12 (sombreados del DXF y conductos): entidad de la planta `sombreado`
  *   (contornos y si es sólido); `conducto.tipo` en cada circuito (la tabla
  *   del cap. IV que le corresponde), null en los archivos anteriores.
+ * - 13 (ductos): `Proyecto.ductos`, con origen, destino (ICP, tablero y por
+ *   dónde entra, o la instalación), tipo, diámetro, largo y circuitos. El
+ *   tipo y el diámetro dejan el conducto del circuito y pasan a un ducto.
  *
  * Al cambiar la forma de `Proyecto`:
  * 1. Subir este número.
  * 2. Agregar en src/core/io/migraciones.ts la migración desde la versión anterior.
  * 3. Agregar un test con un archivo de la versión anterior (tests/fixtures/proyectos).
  */
-export const VERSION_ESQUEMA = 12;
+export const VERSION_ESQUEMA = 13;

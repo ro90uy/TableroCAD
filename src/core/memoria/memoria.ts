@@ -11,10 +11,11 @@ import type { ResultadoCircuito, ResultadoProyecto } from '../calc/tipos.ts';
 import { CATALOGO } from '../catalogo/catalogo.ts';
 import type { Catalogo } from '../catalogo/tipos.ts';
 import { filtrarProyecto } from '../model/filtroVista.ts';
-import type { Circuito, Destino, Fase, Proyecto, TipoCircuito } from '../model/tipos.ts';
+import type { Circuito, Destino, Ducto, EntradaDucto, Fase, Proyecto, TipoCircuito, TipoConducto } from '../model/tipos.ts';
 import { fmt } from '../norma/dato.ts';
 import type { NormaUte } from '../norma/tipos.ts';
 import { referenciasCircuitos } from '../planta/electrico.ts';
+import { tableroDeDucto } from '../tablero/ductos.ts';
 import { ordenCircuitos } from '../unifilar/estructura.ts';
 import { validarTablero } from '../topologia/validaciones.ts';
 
@@ -50,6 +51,14 @@ const TIPO: Record<TipoCircuito, string> = {
 };
 const DESTINO: Record<Destino, string> = { vivienda: 'Vivienda', comercio: 'Comercio u oficina', industria: 'Industria', otro: 'Otro' };
 const ESTADO_CALCULO = { ok: 'OK', advertencia: 'Aviso', error: 'Error', sin_dato: 'Sin dato' } as const;
+const TIPO_CONDUCTO: Record<TipoConducto, string> = {
+  aislante_liviano: 'aislante liviano',
+  aislante_mediano: 'aislante mediano',
+  aislante_pesado: 'aislante pesado',
+  metalico_liviano: 'metálico liviano',
+  metalico_pesado: 'metálico pesado',
+};
+const ENTRADA: Record<EntradaDucto, string> = { superior: 'por arriba', inferior: 'por abajo', izquierda: 'por la izquierda', derecha: 'por la derecha' };
 const ESTADO_ELEMENTO = { existente: 'Existente', nuevo: 'Nuevo', retirar: 'A retirar' } as const;
 const FASE: Record<Fase, string> = { L1: 'R', L2: 'S', L3: 'T' };
 
@@ -201,6 +210,48 @@ export function generarMemoria(p: Proyecto, res: ResultadoProyecto, norma: Norma
     b.push({ tipo: 'titulo', nivel: 3, texto: 'Circuitos' });
     b.push({ tipo: 'tabla', columnas: COLUMNAS_CIRCUITOS, filas: lista.map((c) => filaCircuito(refs.get(c.id) ?? '', c, res.circuitos[c.id])) });
     b.push({ tipo: 'parrafo', suave: true, texto: '(f) sección forzada a mano. Caída total: desde la salida del ICP. "—": dato que no está o que no corresponde.' });
+
+    // Ductos que salen de este tablero (o, en el general, el que viene del ICP).
+    const ductos = v.ductos.filter((d) => tableroDeDucto(d) === t.id);
+    if (ductos.length > 0) {
+      const nombreTablero = new Map(v.tableros.map((x) => [x.id, x.nombre]));
+      const extremo = (e: Ducto['desde']) => (e.tipo === 'icp' ? 'ICP' : e.tipo === 'instalacion' ? 'instalación' : `${nombreTablero.get(e.tableroId) ?? '?'}${e.entrada ? ` (${ENTRADA[e.entrada]})` : ''}`);
+      b.push({ tipo: 'titulo', nivel: 3, texto: 'Ductos' });
+      b.push({
+        tipo: 'tabla',
+        columnas: [
+          { titulo: 'Ducto', peso: 8 },
+          { titulo: 'De / a', peso: 20 },
+          { titulo: 'Conducto', peso: 18 },
+          { titulo: 'Circuitos', peso: 16 },
+          { titulo: 'Conductores', peso: 14 },
+          { titulo: 'Ocupación', peso: 9, alinear: 'derecha' },
+          { titulo: 'Mínimo', peso: 8 },
+          { titulo: 'Resultado', peso: 7 },
+        ],
+        filas: ductos.map((d) => {
+          const r = res.ductos[d.id];
+          const tabla = d.tipo ? norma?.conductos.porTipo[d.tipo] : null;
+          const dm = tabla?.diametros.find((x) => x.mm === d.diametroMm)?.texto ?? (d.diametroMm !== null ? `${fmt(d.diametroMm)} mm` : '—');
+          return [
+            d.nombre,
+            `${extremo(d.desde)} a ${extremo(d.hasta)}`,
+            `${d.tipo ? TIPO_CONDUCTO[d.tipo] : 'tipo sin elegir'}, ${dm}`,
+            d.circuitoIds.map((id) => refs.get(id) ?? '?').join(', ') || '—',
+            r ? r.conductores.map((x) => `${x.cantidad} × ${fmt(x.seccion)}`).join(' + ') || '—' : '—',
+            r?.ocupacion != null && Number.isFinite(r.ocupacion) ? `${fmt(Math.round(r.ocupacion * 100))} %` : '—',
+            r?.minimo?.texto ?? '—',
+            r ? ESTADO_CALCULO[r.estado] : '—',
+          ];
+        }),
+      });
+      b.push({
+        tipo: 'parrafo',
+        suave: true,
+        texto:
+          'Ocupación: lo que ocupan los conductores respecto de lo que admite la tabla del RBT (cap. IV, Tablas I a V, que ya consideran el 40 % de la sección); con secciones distintas, cada conductor ocupa la parte que le da la tabla. Circuitos por ducto: Tabla VI.',
+      });
+    }
   }
 
   // Detalle de cada circuito: la traza completa.
@@ -238,6 +289,9 @@ export function generarMemoria(p: Proyecto, res: ResultadoProyecto, norma: Norma
   for (const c of v.circuitos) {
     const r = res.circuitos[c.id];
     for (const a of r?.avisos ?? []) if (a.nivel !== 'sin_dato') avisos.push(`${refs.get(c.id) ?? ''} ${c.nombre}: ${a.mensaje}`.trim());
+  }
+  for (const d of v.ductos) {
+    for (const a of res.ductos[d.id]?.avisos ?? []) if (a.nivel === 'error' || a.nivel === 'advertencia') avisos.push(a.mensaje);
   }
   b.push({ tipo: 'salto' });
   b.push({ tipo: 'titulo', nivel: 2, texto: 'Advertencias' });

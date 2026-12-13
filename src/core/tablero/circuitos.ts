@@ -21,6 +21,7 @@ import type {
   Tablero,
   TipoCircuito,
 } from '../model/tipos.ts';
+import { ductosSinCircuitos } from './ductos.ts';
 import type { ResultadoOperacion } from './operaciones.ts';
 
 const ok = (proyecto: Proyecto, ids: Id[] = []): ResultadoOperacion => ({ ok: true, proyecto, ids });
@@ -146,8 +147,6 @@ function motivoValores(c: CambiosCircuito): string | null {
   if (c.longitud?.modo === 'manual' && c.longitud.m !== null && !(Number.isFinite(c.longitud.m) && c.longitud.m >= 0)) {
     return 'La longitud no puede ser negativa.';
   }
-  const d = c.conducto?.diametroMm;
-  if (d !== undefined && d !== null && !(Number.isFinite(d) && d > 0)) return 'El diámetro del conducto tiene que ser mayor que 0.';
   if (c.fases !== undefined) {
     if (c.fases.length < 1 || c.fases.length > 3 || !c.fases.every(esFase) || new Set(c.fases).size !== c.fases.length) {
       return 'Elegí una fase (fase-neutro), dos (entre fases) o las tres.';
@@ -219,6 +218,7 @@ function quitarCircuitos(p: Proyecto, borrados: ReadonlySet<Id>): Proyecto {
       return y;
     }),
     circuitos: p.circuitos.filter((c) => !borrados.has(c.id)),
+    ductos: ductosSinCircuitos(p.ductos, borrados),
     planta: {
       ...p.planta,
       simbolos: p.planta.simbolos.map((s) => {

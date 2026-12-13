@@ -70,15 +70,17 @@ describe('versión 10', () => {
 });
 
 describe('versión 11', () => {
-  it('el conducto de cada circuito queda sin tipo (no se verifica hasta elegirlo)', async () => {
+  it('abre igual: sin ductos, y el conducto de cada circuito con material y emplazamiento', async () => {
     const { proyecto, tablero, circuito } = await import('../helpers/constructores.ts');
     const p = proyecto({ tableros: [tablero({ id: 'TG' })], circuitos: [circuito({ id: 'C1', tableroId: 'TG' })] });
-    // Un archivo v11: el conducto no tenía tipo.
-    const crudo = JSON.parse(JSON.stringify({ ...p, version: 11 })) as { circuitos: { conducto: Record<string, unknown> }[] };
-    for (const c of crudo.circuitos) delete c.conducto['tipo'];
+    // Un archivo v11: sin ductos, y el conducto del circuito con diámetro (sin tipo).
+    const crudo = JSON.parse(JSON.stringify({ ...p, version: 11 })) as Record<string, unknown> & { circuitos: { conducto: Record<string, unknown> }[] };
+    delete crudo['ductos'];
+    for (const c of crudo.circuitos) c.conducto['diametroMm'] = null;
     const v11 = deserializarProyecto(JSON.stringify(crudo));
     expect(v11.version).toBe(VERSION_ESQUEMA);
-    expect(v11.circuitos.every((c) => c.conducto.tipo === null)).toBe(true);
+    expect(v11.ductos).toEqual([]);
+    expect(v11.circuitos.every((c) => Object.keys(c.conducto).sort().join() === 'emplazamiento,material')).toBe(true);
   });
 
   it('los sombreados de la planta se guardan y se abren; mal formados, el archivo no se abre', async () => {
@@ -94,3 +96,41 @@ describe('versión 11', () => {
     expect(() => deserializarProyecto(JSON.stringify(mal))).toThrow(/solido/);
   });
 });
+
+describe('versión 12', () => {
+  it('el tipo y el diámetro del conducto de cada circuito pasan a un ducto propio, con sus extremos', async () => {
+    const { proyecto, tablero, circuito, seccional, ID_LINEA_GENERAL } = await import('../helpers/constructores.ts');
+    const p = proyecto({
+      tableros: [tablero({ id: 'TG' }), seccional('TS1', { desde: 'TG', dispositivoId: 'Q1', circuitoId: 'F1' })],
+      circuitos: [
+        circuito({ id: 'C1', tableroId: 'TG', estado: 'existente' }),
+        circuito({ id: 'C2', tableroId: 'TG' }),
+        circuito({ id: 'F1', tableroId: 'TG', tipo: 'alimentador', alimentaTableroId: 'TS1' }),
+      ],
+    });
+    // Un archivo v12: sin ductos; tipo y diámetro en el conducto de cada circuito.
+    const crudo = JSON.parse(JSON.stringify({ ...p, version: 12 })) as Record<string, unknown> & { circuitos: { id: string; conducto: Record<string, unknown> }[] };
+    delete crudo['ductos'];
+    for (const c of crudo.circuitos) {
+      const con = c.id === 'C2' ? { tipo: null, diametroMm: null } : c.id === 'F1' ? { tipo: 'metalico_liviano', diametroMm: 25 } : { tipo: 'aislante_liviano', diametroMm: 20 };
+      Object.assign(c.conducto, con);
+    }
+    const v12 = deserializarProyecto(JSON.stringify(crudo));
+    expect(v12.ductos.map((d) => [d.nombre, d.estado, d.desde, d.hasta, d.tipo, d.diametroMm, d.circuitoIds])).toEqual([
+      ['D1', 'nuevo', { tipo: 'icp' }, { tipo: 'tablero', tableroId: 'TG', entrada: null }, 'aislante_liviano', 20, [ID_LINEA_GENERAL]],
+      ['D2', 'existente', { tipo: 'tablero', tableroId: 'TG', entrada: null }, { tipo: 'instalacion' }, 'aislante_liviano', 20, ['C1']],
+      ['D3', 'nuevo', { tipo: 'tablero', tableroId: 'TG', entrada: null }, { tipo: 'tablero', tableroId: 'TS1', entrada: null }, 'metalico_liviano', 25, ['F1']],
+    ]);
+    expect(v12.circuitos.every((c) => !('tipo' in c.conducto) && !('diametroMm' in c.conducto))).toBe(true);
+  });
+
+  it('un ducto mal formado no se abre', async () => {
+    const { proyecto, tablero, ducto } = await import('../helpers/constructores.ts');
+    const { serializarProyecto } = await import('../../src/core/io/serializacion.ts');
+    const p = proyecto({ tableros: [tablero({ id: 'TG' })], ductos: [ducto({ id: 'D', desde: { tipo: 'tablero', tableroId: 'TG', entrada: 'superior' } })] });
+    expect(deserializarProyecto(serializarProyecto(p)).ductos).toEqual(p.ductos);
+    const mal = { ...p, ductos: [{ ...p.ductos[0], desde: { tipo: 'tablero', tableroId: 'TG', entrada: 'adelante' } }] };
+    expect(() => deserializarProyecto(JSON.stringify(mal))).toThrow(/entrada/);
+  });
+});
+

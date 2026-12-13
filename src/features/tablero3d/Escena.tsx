@@ -20,6 +20,7 @@ import { Aparato3D } from './Aparato3D.tsx';
 import { Bornera3D } from './Bornera3D.tsx';
 import { Bornes3D } from './Bornes3D.tsx';
 import { Cable3D } from './Cable3D.tsx';
+import { Ductos3D } from './Ductos3D.tsx';
 import { Gabinete3D } from './Gabinete3D.tsx';
 import { posicionBorne, radioCable, rutaCable, type ExtremoRuta } from './geometria/cables.ts';
 import { Peine3D } from './Peine3D.tsx';
@@ -509,6 +510,7 @@ export function Escena() {
           <Aparatos proyecto={proyecto} tablero={tablero} geo={geo} cablear={cablear} />
           <Peines tablero={tablero} geo={geo} />
           <Cables proyecto={proyecto} tableroCompleto={tableroCompleto} tablero={tablero} geo={geo} />
+          <Ductos3D ductos={vista?.ductos ?? []} tableroId={tablero.id} geo={geo} semitransparente={semitransparente} />
           <Bornes3D
             tablero={tablero}
             geo={geo}

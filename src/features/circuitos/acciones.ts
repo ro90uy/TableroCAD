@@ -2,7 +2,7 @@
  * Acciones de la tabla de circuitos: aplican las operaciones puras de
  * core/tablero/circuitos.ts sobre el store y avisan si algo no se puede.
  */
-import type { Fase, Id } from '../../core/model/tipos.ts';
+import type { ExtremoDucto, Fase, Id } from '../../core/model/tipos.ts';
 import {
   agregarCircuito,
   aplicarReparto,
@@ -17,6 +17,7 @@ import {
   type CambiosCircuito,
   type CambiosMeta,
 } from '../../core/tablero/circuitos.ts';
+import { agregarDucto, asignarCircuitoADucto, borrarDuctos, cambiarDucto, type CambiosDucto } from '../../core/tablero/ductos.ts';
 import { cambiarEstado } from '../../core/tablero/operaciones.ts';
 import type { Estado } from '../../core/model/tipos.ts';
 import { useProyectoStore } from '../../store/proyecto.ts';
@@ -89,4 +90,22 @@ export function repartir(tableroId: Id, asignacion: Record<Id, Fase>): void {
 
 export function editarMeta(cambios: CambiosMeta): void {
   ejecutar((p) => cambiarMeta(p, cambios));
+}
+
+// ---- Ductos ----
+
+export function nuevoDucto(desde: ExtremoDucto, hasta: ExtremoDucto): Id | null {
+  return ejecutar((p) => agregarDucto(p, { desde, hasta, estado: estadoNuevo() }))?.[0] ?? null;
+}
+
+export function editarDucto(id: Id, cambios: CambiosDucto): void {
+  ejecutar((p) => cambiarDucto(p, id, cambios));
+}
+
+export function ductoLleva(ductoId: Id, circuitoId: Id, pasa: boolean): void {
+  ejecutar((p) => asignarCircuitoADucto(p, ductoId, circuitoId, pasa));
+}
+
+export function borrarDucto(id: Id): void {
+  ejecutar((p) => borrarDuctos(p, [id]));
 }

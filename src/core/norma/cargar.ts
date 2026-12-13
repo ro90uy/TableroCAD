@@ -362,6 +362,7 @@ const LECTORES: Lectores = {
     const tipos = ['aislante_liviano', 'aislante_mediano', 'aislante_pesado', 'metalico_liviano', 'metalico_pesado'] as const;
     return {
       ...cab,
+      circuitosPorDiametroMm: l.filas(o['circuitosPorDiametroMm'], 'circuitosPorDiametroMm'),
       porTipo: l.porClaves(o['porTipo'], 'porTipo', tipos, (v, r) => {
         // Una tabla en null: todavía no cargada.
         if (v === null) {

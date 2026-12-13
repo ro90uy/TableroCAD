@@ -49,7 +49,7 @@ describe('serializar / deserializar', () => {
       tipoReceptor: null,
       comando: null,
       elementoArranque: '',
-      conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
+      conducto: { material: '', emplazamiento: '' },
     };
     expect(() => deserializarProyecto(JSON.stringify({ ...p, circuitos: [circuito] }))).toThrow(
       /circuitos\[0\]\.estado/,

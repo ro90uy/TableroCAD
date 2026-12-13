@@ -7,6 +7,7 @@ import type {
   Conductor,
   Destino,
   Dispositivo,
+  Ducto,
   Estado,
   Id,
   Proyecto,
@@ -67,7 +68,7 @@ export function circuito(parcial: Partial<Circuito> & { id: Id; tableroId: Id })
     tipoReceptor: null,
     comando: null,
     elementoArranque: '',
-    conducto: { material: '', emplazamiento: '', diametroMm: null, tipo: null },
+    conducto: { material: '', emplazamiento: '' },
     ...parcial,
   };
 }
@@ -117,6 +118,7 @@ export function proyecto(datos: {
   destino?: Destino | null;
   lineaGeneral?: Partial<Circuito> | false;
   potenciaContratadaKW?: number;
+  ductos?: Ducto[];
 }): Proyecto {
   const suministro: Suministro = {
     ...(datos.suministro ?? SUMINISTRO_MONO),
@@ -145,6 +147,7 @@ export function proyecto(datos: {
     suministro,
     tableros: datos.tableros,
     circuitos: [...linea, ...(datos.circuitos ?? [])],
+    ductos: datos.ductos ?? [],
     planta: { unidadesDxf: 'm', escalaAMetros: 1, capas: [], entidades: [], simbolos: [], trazados: [], tamanoSimbolosM: 0.25 },
     config: { margenLongitudPct: datos.margenLongitudPct ?? 0, desperdicioCablePct: 0, esquemaColoresPunteras: 'DIN46228' },
   };
@@ -152,3 +155,18 @@ export function proyecto(datos: {
 
 /** Catálogo mínimo de prueba: el tipo sale del prefijo del id ("general-2p" → "general"). */
 export const catalogoPrueba = (catalogoId: string) => ({ tipo: catalogoId.split('-')[0] ?? catalogoId });
+
+/** Ducto de prueba: de un tablero a la instalación, sin tipo ni diámetro, salvo lo que se indique. */
+export function ducto(parcial: Partial<Ducto> & { id: Id }): Ducto {
+  return {
+    nombre: parcial.id,
+    estado: 'nuevo',
+    desde: { tipo: 'tablero', tableroId: 'TG', entrada: null },
+    hasta: { tipo: 'instalacion' },
+    tipo: null,
+    diametroMm: null,
+    largoM: null,
+    circuitoIds: [],
+    ...parcial,
+  };
+}

@@ -148,8 +148,10 @@ export interface TablaConducto {
   conductores: { seccion: number; valores: (number | null)[] }[];
 }
 
-/** Conductores por conducto (RBT cap. IV, Tablas I a V). */
+/** Conductores por conducto (RBT cap. IV, Tablas I a V) y circuitos por conducto (Tabla VI). */
 export interface Conductos extends Cabecera {
+  /** Tabla VI. Clave: diámetro en mm; valor: cantidad máxima de circuitos. Los diámetros que no están no tienen límite. */
+  circuitosPorDiametroMm: FilaNumerica[];
   porTipo: Record<TipoConducto, TablaConducto | null>;
 }
 
